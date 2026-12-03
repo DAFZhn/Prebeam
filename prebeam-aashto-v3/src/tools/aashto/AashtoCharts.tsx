@@ -1,14 +1,11 @@
-import { useMemo, type ReactNode } from "react";
+import Frame from "../../components/ChartFrame";
+import { useMemo } from "react";
 import { Area, CartesianGrid, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { AashtoResult } from "./engine";
 import { f2 } from "./format";
 
 const axis = { fontSize: 10, fill: "#68705f", fontFamily: "IBM Plex Mono" };
 const tip = (v: unknown) => (typeof v === "number" ? f2(v) : String(v));
-function Frame({ title, desc, children, h = 340 }: { title: string; desc?: string; children: ReactNode; h?: number }) {
-  return <div className="card overflow-hidden"><div className="border-b border-[#e0e3d8] px-4 py-3"><h3 className="text-xs font-extrabold uppercase tracking-[.04em]">{title}</h3>{desc && <p className="mt-1 text-[10px] leading-relaxed text-slate-500">{desc}</p>}</div><div className="w-full p-2" style={{ height: h }}>{children}</div></div>;
-}
-
 export default function AashtoCharts({ res }: { res: AashtoResult }) {
   const inp = res.inp, half = inp.L / 2;
   const data = useMemo(() => res.dense.map((r) => ({
