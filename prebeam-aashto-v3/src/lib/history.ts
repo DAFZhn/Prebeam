@@ -121,7 +121,7 @@ export interface HistoryApi<T> {
 function loadSaved<T>(o: UseHistoryOptions<T>): T | null {
   if (!o.storageKey) return null;
   try {
-    const raw = localStorage.getItem(o.storageKey);
+    const raw = localStorage.getItem(document.documentElement.dataset.account + ":" + o.storageKey);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return o.revive ? o.revive(parsed) : (parsed as T);
@@ -144,7 +144,7 @@ export function useHistory<T extends object>(init: () => T, opts: UseHistoryOpti
   useEffect(() => {
     if (!opts.storageKey) return;
     try {
-      localStorage.setItem(opts.storageKey, JSON.stringify(s.present));
+      localStorage.setItem(document.documentElement.dataset.account + ":" + opts.storageKey, JSON.stringify(s.present));
     } catch {
       /* almacenamiento no disponible */
     }

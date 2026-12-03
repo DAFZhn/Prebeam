@@ -1,12 +1,12 @@
 {
   "name": "react-vite-tailwind",
   "private": true,
-  "version": "0.0.0",
+  "version": "3.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "npm run build && node portal/server.mjs",
+    "build": "node portal/build.mjs",
+    "preview": "node portal/server.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",

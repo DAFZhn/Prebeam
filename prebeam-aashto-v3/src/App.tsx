@@ -1,22 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, MoveDown } from "lucide-react";
-import { findTool, TOOLS } from "./tools/registry";
+import { MoveDown } from "lucide-react";
+import { findTool } from "./tools/registry";
 
 const TOOL_KEY = "prebeam-tool";
-function Logo() {
-  return <svg viewBox="0 0 44 44" className="h-10 w-10" aria-hidden="true">
-    <path d="M3 33 22 7l19 26H3Z" fill="#c7f36b" />
-    <path d="m11 30 11-15 11 15H11Z" fill="#111310" />
-    <path d="M3 36h38" stroke="#f7f7ef" strokeWidth="2" />
-    <path d="M8 36v4m7-4v4m7-4v4m7-4v4m7-4v4" stroke="#c7f36b" strokeWidth="2" />
-  </svg>;
-}
+import brandMark from "../portal/prebeam.svg";
+function Logo() { return <img src={brandMark} alt="" className="h-10 w-10" />; }
 function loadToolId(): string {
-  try { return findTool(localStorage.getItem(TOOL_KEY)).id; } catch { return TOOLS[0].id; }
+  try { return findTool(localStorage.getItem(TOOL_KEY)).id; } catch { return findTool(null).id; }
 }
 
 export default function App() {
-  const [toolId, setToolId] = useState<string>(loadToolId);
+  const [toolId] = useState<string>(loadToolId);
   const heroRef = useRef<HTMLElement>(null);
   const tool = findTool(toolId);
   const Tool = tool.Component;
@@ -37,19 +31,19 @@ export default function App() {
     update(); window.addEventListener("scroll", onScroll, { passive: true });
     return () => { window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
-  const groups = Array.from(new Set(TOOLS.map((t) => t.group ?? "")));
 
   return <div className="min-h-screen">
     <header ref={heroRef} className="app-hero no-print">
       <div className="relative z-10 mx-auto max-w-[1800px] px-5 py-5 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/20 pb-4">
+        <div className="flex items-center justify-between gap-2 border-b border-white/20 pb-4">
           <div className="flex items-center gap-3"><Logo />
             <div><div className="text-sm font-black tracking-[-.03em]">PREBEAM<sup className="ml-1 text-[8px]">®</sup></div>
               <div className="font-mono text-[8px] uppercase tracking-[.18em] text-white/55">Structural engineering tools</div></div>
           </div>
-          <div className="flex items-center gap-5 font-mono text-[9px] uppercase tracking-[.12em] text-white/65">
+          <div className="flex items-center justify-end gap-2 sm:gap-5 font-mono text-[9px] uppercase tracking-[.12em] text-white/65">
             <span className="hidden sm:inline">ACI 318</span><span className="hidden md:inline">Kip · Ft · In</span>
-            <span className="flex items-center gap-2 text-[#c7f36b]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#c7f36b]" />Motor activo</span>
+            <span className="hidden xl:flex items-center gap-2 text-[#c7f36b]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#c7f36b]" />Motor activo</span>
+            <a className="catalog-return" href="/"><span aria-hidden="true">←</span> Volver al catálogo</a>
           </div>
         </div>
         <div className="grid items-end gap-7 pb-7 pt-7 lg:grid-cols-[minmax(0,1fr)_390px] lg:pb-9 lg:pt-8">
@@ -64,20 +58,6 @@ export default function App() {
               <p className="text-base font-bold tracking-[-.025em] text-white sm:text-lg">{tool.title}</p>
               <p className="mt-1.5 max-w-2xl text-[11px] leading-relaxed text-white/55 sm:text-xs">{tool.summary}</p>
             </div>
-          </div>
-          <div className="hero-enter-delay relative z-20 lg:justify-self-end w-full">
-            <label className="block rounded-xl border border-white/25 bg-[#111310]/90 p-3 shadow-[5px_5px_0_rgba(199,243,107,.9)] backdrop-blur">
-              <span className="mb-2 block font-mono text-[9px] font-semibold uppercase tracking-[.14em] text-white/55">Seleccionar herramienta</span>
-              <span className="relative block">
-                <select value={tool.id} onChange={(e) => { setToolId(e.target.value); window.scrollTo({ top: 0 }); }}
-                  className="w-full appearance-none rounded-lg border border-white/20 bg-[#252920] px-3 py-3 pr-9 text-xs font-bold text-white outline-none transition focus:border-[#c7f36b]">
-                  {groups.map((g) => {
-                    const opts = TOOLS.filter((t) => (t.group ?? "") === g).map((t) => <option key={t.id} value={t.id}>{t.label}</option>);
-                    return g ? <optgroup key={g} label={g}>{opts}</optgroup> : opts;
-                  })}
-                </select><ChevronDown className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-[#c7f36b]" />
-              </span>
-            </label>
           </div>
         </div>
       </div>

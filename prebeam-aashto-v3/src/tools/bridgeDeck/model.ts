@@ -20,7 +20,6 @@ export function readCell(sheet: number, address: string, values: Values): CellVa
 
 export async function calculateDeck(edits: Edits): Promise<DeckResult> {
   
-  if (!import.meta.env.DEV) throw new Error("Para calcular con Excel, inicia PreBeam con npm run dev.");
   const response = await fetch("/api/bridge-deck", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-PreBeam-Local": "1" },

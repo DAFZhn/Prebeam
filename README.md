@@ -1,6 +1,10 @@
-# PreBeam 3.0.2
+## Portal local
 
-La aplicación de esta versión está en [prebeam-aashto-v3](prebeam-aashto-v3/README.md). La versión 3.0.2 incorpora el análisis de losa de puente, barreras, diafragmas y barandas, con gráficas, separación S editable y exportación del libro Excel completo.
+Abre **Abrir PreBeam.cmd** con Node.js 24 o posterior. Consulta [las instrucciones del portal](LEEME-PORTAL.txt) para encontrar las credenciales y administrar permisos.
+
+# PreBeam 3.0.1
+
+La aplicación de esta versión está en [prebeam-aashto-v3](prebeam-aashto-v3/README.md). La etiqueta `v3.0.1` incorpora la documentación de desarrollo guiado por especificaciones sobre el código de `v3.0.0`.
 
 ## Trabajar en el próximo cambio
 
