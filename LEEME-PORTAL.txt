@@ -1,0 +1,9 @@
+PreBeam · Portal de prueba local
+
+Extrae el ZIP completo. En Windows con Node.js 24 o posterior, abre "Abrir PreBeam.cmd" y visita http://localhost:5173. Si las herramientas aún no están compiladas, el lanzador instala las dependencias y las compila en el primer inicio. Para recalcular la losa se requiere Excel de escritorio.
+
+La primera ejecución crea la cuenta admin y genera una contraseña aleatoria en %LOCALAPPDATA%\PreBeam-Portal\primer-acceso.txt. Al cambiarla en Mi cuenta, el portal elimina ese archivo. El mismo perfil de Windows conserva sus cuentas al volver a abrir el portal. Cierra la ventana del servidor para detenerlo.
+
+Administración permite crear usuarios, activar solicitudes, restablecer contraseñas y asignar herramientas. Una cuenta solicitada desde la portada queda inactiva hasta que el administrador la habilita y selecciona sus herramientas. Desmarcar Cuenta activa cierra sus sesiones. Las sesiones duran ocho horas.
+
+Para desarrollar: desde prebeam-aashto-v3 ejecuta npm ci y npm run dev. Para iniciar una compilación existente usa npm run preview. El servidor escucha en la interfaz local del equipo.

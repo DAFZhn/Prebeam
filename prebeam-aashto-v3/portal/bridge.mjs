@@ -4,18 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import type { Plugin } from "vite";
+
 
 const run = promisify(execFile);
-const script = fileURLToPath(new URL("./calculate.ps1", import.meta.url));
+const script = fileURLToPath(new URL("../local/calculate.ps1", import.meta.url));
 
-export default function bridgeDeckPlugin(): Plugin {
-  let running = false;
-  return {
-    name: "prebeam-bridge-deck",
-    configureServer(server) {
-      server.middlewares.use("/api/bridge-deck", async (req, res) => {
-        const finish = (status: number, body: object) => {
+let running = false;
+export async function bridge(req,res){
+        const finish = (status, body) => {
           res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
           res.end(JSON.stringify(body));
         };
@@ -29,14 +25,14 @@ export default function bridgeDeckPlugin(): Plugin {
         }
         if (running) return finish(409, { error: "Excel está calculando otro caso." });
         running = true;
-        let job: string | undefined;
+        let job;
         try {
           let body = "";
           for await (const chunk of req) {
             body += chunk;
             if (body.length > 65536) return finish(413, { error: "Caso demasiado grande." });
           }
-          const inputs: unknown = JSON.parse(body);
+          const inputs = JSON.parse(body);
           if (!inputs || typeof inputs !== "object" || Array.isArray(inputs))
             return finish(400, { error: "Datos de entrada inválidos." });
           job = await mkdtemp(join(tmpdir(), "prebeam-deck-"));
@@ -47,7 +43,7 @@ export default function bridgeDeckPlugin(): Plugin {
           const workbook = await readFile(join(job, "resultado.xlsm"));
           finish(200, { ...result, workbook: workbook.toString("base64") });
         } catch (error) {
-          server.config.logger.error(String(error));
+          console.error(String(error));
           finish(500, { error: "Excel no completó el cálculo. Comprueba la instalación de Excel de escritorio y revisa la terminal de PreBeam." });
         } finally {
           try {
@@ -56,7 +52,4 @@ export default function bridgeDeckPlugin(): Plugin {
             running = false;
           }
         }
-      });
-    },
-  };
 }
