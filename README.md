@@ -1,8 +1,12 @@
+# PreBeam 3.1.1
+
+## Producción
+
+[PreBeam en Vercel](https://prebeam.vercel.app/) usa Neon PostgreSQL para cuentas, permisos y sesiones. El directorio raíz del proyecto en Vercel es `prebeam-aashto-v3`. Configura DATABASE_URL y PREBEAM_ADMIN_HASH en producción. El recálculo de losa y la exportación de su libro requieren la edición Windows con Excel.
+
 ## Portal local
 
 Abre **Abrir PreBeam.cmd** con Node.js 24 o posterior. Consulta [las instrucciones del portal](LEEME-PORTAL.txt) para encontrar las credenciales y administrar permisos.
-
-# PreBeam 3.0.1
 
 La aplicación de esta versión está en [prebeam-aashto-v3](prebeam-aashto-v3/README.md). La etiqueta `v3.0.1` incorpora la documentación de desarrollo guiado por especificaciones sobre el código de `v3.0.0`.
 
