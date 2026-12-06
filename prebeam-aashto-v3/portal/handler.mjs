@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { catalog } from "./catalog.mjs";
 const cloud = process.env.VERCEL === "1";
 const accounts = cloud ? await import("./cloud-accounts.mjs") : await import("./accounts.mjs");
-import { home, access, admin, account, page, toolBar } from "./views.mjs";
+import { home, access, admin, account, page, toolBar, enterpriseAdmin, teamPage } from "./views.mjs";
 import { bridge } from "./bridge.mjs";
 
 const port=Number(process.env.PREBEAM_PORT || 5173);
@@ -25,6 +25,8 @@ export async function handle(req,res){
   const send=(code,body,type="text/html; charset=utf-8")=>{res.writeHead(code,{"Content-Type":type});res.end(body);};
   const redirect=path=>{res.writeHead(303,{Location:path});res.end();};
   let user;
+  const adminPage=async (message="")=>admin(user,await accounts.list(),message,await accounts.companies.groups());
+  const companiesPage=async (message="")=>enterpriseAdmin(user,await accounts.list(),await accounts.companies.groups(),message);
   const denied=()=>send(403,page(user,"Acceso restringido","<h1>Acceso restringido</h1><p>Esta cuenta requiere autorización del administrador.</p>"));
   res.setHeader("Cache-Control","private, no-store");
   res.setHeader("X-Content-Type-Options","nosniff");
@@ -46,7 +48,12 @@ export async function handle(req,res){
       if(url==="/portal.css") return send(200,await readFile(new URL("portal.css",import.meta.url)),"text/css");
       if(url==="/")return send(200,home(user));
       if(url==="/acceso" || url==="/solicitar")return send(200,access(url==="/solicitar"));
-      if(url==="/admin")return user?.role==="admin"?send(200,admin(user,await accounts.list())):denied();
+      if(url==="/admin")return user?.role==="admin"?send(200,await adminPage()):denied();
+      if(url==="/empresas")return user?.role==="admin"?send(200,await companiesPage()):denied();
+      if(url==="/empresa"){
+        const team=user?.leadsCompany && await accounts.companies.team(user.name);
+        return team?send(200,teamPage(user,team)):denied();
+      }
       if(url==="/cuenta")return user?send(200,account(user)):redirect("/acceso");
       if(url.startsWith("/tool/") || url.startsWith("/permiso/")){
         const id=url.split("/")[2];
@@ -76,7 +83,7 @@ export async function handle(req,res){
     if(url==="/acceso"){
       if(await limit("login:"+name,15) || await limit("login-ip:"+client,150))return send(429,access(false,"Demasiados intentos. Intenta en diez minutos."));
       const member=await accounts.verify(name,pass);
-      if(!member)return send(401,access(false,"Revisa tus credenciales o consulta si tu cuenta está activa."));
+      if(!member)return send(401,access(false,"Revisa tus credenciales o consulta si tu cuenta está activa y vigente."));
       await accounts.logout(token);res.setHeader("Set-Cookie",cookie(await accounts.session(name),28800));return redirect(member.role==="admin"?"/admin":"/");
     }
     if(url==="/solicitar"){
@@ -88,10 +95,40 @@ export async function handle(req,res){
       try{await accounts.changePassword(user,data.get("old") || "",pass);}catch(e){return send(400,account(user,(e.code ? "No se pudo completar la operación." : e.message)));}
       res.setHeader("Set-Cookie",cookie("",0));return send(200,access(false,"Contraseña actualizada. Inicia sesión de nuevo."));
     }
+    if(url==="/eliminar-empresa"){
+      if(user?.role!=="admin")return denied();
+      if(data.get("confirm")!=="yes")return send(400,await companiesPage("Confirma la eliminación de la empresa."));
+      try { await accounts.companies.removeCompany(data.get("company") || ""); }
+      catch(e){return send(400,await companiesPage(e.code?"No se pudo eliminar la empresa.":e.message));}
+      return redirect("/empresas");
+    }
+    if(url==="/eliminar-usuario"){
+      if(user?.role!=="admin")return denied();
+      if(data.get("confirm")!=="yes")return send(400,await adminPage("Confirma la eliminación de la cuenta."));
+      try { await accounts.companies.removeUser(name); }
+      catch(e){return send(400,await adminPage(e.code?"No se pudo eliminar el usuario.":e.message));}
+      return redirect("/admin");
+    }
+    if(["/guardar-empresa","/asignar","/agregar-integrante"].includes(url)){
+      const global=user?.role==="admin";
+      if(!global && !(url==="/agregar-integrante" && user?.leadsCompany && data.get("company")===user.companyId))return denied();
+      const id=data.get("company") || "";
+      try {
+        if(url==="/guardar-empresa")await accounts.companies.save(id,data.get("title") || "",Number(data.get("seats")),accounts.normalize(data.get("manager")));
+        if(url==="/asignar")await accounts.companies.assign(name,id);
+        if(url==="/agregar-integrante")await accounts.companies.add(user.name,id,name,pass);
+      }catch(e){
+        const message=e.code?"No se pudo guardar el cambio. Revisa los datos e intenta nuevamente.":e.message;
+        if(global)return send(400,url==="/asignar"?await adminPage(message):await companiesPage(message));
+        const team=await accounts.companies.team(user.name);
+        return team?send(400,teamPage(user,team,message)):denied();
+      }
+      return redirect(global?(url==="/asignar"?"/admin":"/empresas"):"/empresa");
+    }
     if(url==="/crear" || url==="/administrar"){
       if(user?.role!=="admin")return denied();
-      try{if(url==="/crear")await accounts.create(name,pass,true,tools);else await accounts.manage(name,data.has("active"),tools,pass);}
-      catch(e){return send(400,admin(user,await accounts.list(),(e.code ? "No se pudo completar la operación." : e.message)));}
+      try{if(url==="/crear")await accounts.create(name,pass,true,tools,data.get("term") ?? "unlimited");else await accounts.manage(name,data.has("active"),tools,pass,data.get("term") ?? "keep");}
+      catch(e){return send(400,await adminPage(e.code ? "No se pudo completar la operación." : e.message));}
       return redirect("/admin");
     }
     return send(404,"Página desconocida");

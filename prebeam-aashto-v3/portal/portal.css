@@ -24,3 +24,6 @@ header{background:#111310;border-bottom:1px solid #45483e}main:has(.hero){max-wi
 button{box-shadow:3px 3px 0 #111310}button:hover{background:#d7ff82;box-shadow:2px 2px 0 #111310;transform:translate(1px,1px)}
 }
 .cards a.tool-card:focus-visible{outline:3px solid #526c23;outline-offset:3px}
+
+.panel select{width:100%;border:1px solid #929a88;border-radius:5px;padding:11px;background:white;color:#191c16;font:inherit}
+.panel .delete-user{background:#8c2925;color:white;border-color:#68201c}.panel .delete-user:hover{background:#74211d}
