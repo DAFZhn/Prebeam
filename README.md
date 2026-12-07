@@ -1,4 +1,6 @@
-# PreBeam 3.1.1
+# PreBeam 3.2.0
+
+La quinta herramienta permite verificar y dimensionar apoyos elastoméricos, importar las reacciones de la viga AASHTO y exportar la memoria de cálculo a Excel.
 
 ## Producción
 

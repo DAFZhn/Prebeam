@@ -41,7 +41,7 @@ export default function App() {
               <div className="font-mono text-[8px] uppercase tracking-[.18em] text-white/55">Structural engineering tools</div></div>
           </div>
           <div className="flex items-center justify-end gap-2 sm:gap-5 font-mono text-[9px] uppercase tracking-[.12em] text-white/65">
-            <span className="hidden sm:inline">ACI 318</span><span className="hidden md:inline">Kip · Ft · In</span>
+            <span className="hidden sm:inline">{tool.id==="aashto-elastomeric-bearing"?"AASHTO LRFD":"ACI 318"}</span><span className="hidden md:inline">Kip · Ft · In</span>
             <span className="hidden xl:flex items-center gap-2 text-[#c7f36b]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#c7f36b]" />Motor activo</span>
             <a className="catalog-return" href="/"><span aria-hidden="true">←</span> Volver al catálogo</a>
           </div>
@@ -49,7 +49,7 @@ export default function App() {
         <div className="grid items-end gap-7 pb-7 pt-7 lg:grid-cols-[minmax(0,1fr)_390px] lg:pb-9 lg:pt-8">
           <div className="hero-word">
             <div className="hero-enter mb-3 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[.18em] text-[#c7f36b]">
-              <span className="h-px w-8 bg-[#c7f36b]" />Cálculo estructural / 2026
+              <span className="h-2 w-2 rotate-45 bg-[#c7f36b]" />PreBeam · {tool.group}
             </div>
             <h1 className="hero-enter max-w-5xl text-[clamp(47px,6.4vw,102px)] font-black uppercase leading-[.82] tracking-[-.075em] text-[#f7f7ef]">
               PRE<span className="text-[#c7f36b]">BEAM</span>

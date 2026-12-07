@@ -75,7 +75,7 @@ export interface AashtoInputs {
 }
 
 export const DEFAULT_AASHTO: AashtoInputs = {
-  project: "Puente sobre Río Seco – Tramo 1", element: "Viga prefabricada BT-72 · V-01", author: "",
+  project: "Proyecto de Ejemplo", element: "Viga prefabricada BT-72 · V-01", author: "",
   L: 110, S: 9, nb: 5, overhang: 3.5, barrierW: 15, skew: 0, nLanes: 0, girder: "auto", rigid: true,
   ts: 8, haunch: 1, fcDeck: 4,
   section: "BT72", Ag: 767, Ig: 545894, yb: 36.6, h: 72, bt: 42, bb: 26, bw: 6,

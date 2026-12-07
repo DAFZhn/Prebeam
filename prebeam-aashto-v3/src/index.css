@@ -2,6 +2,7 @@
 @import "tailwindcss";
 
 @theme {
+  --color-bone:#f3f1ea; --color-bone-2:#e9e6dc; --color-lime:#c8f03c; --color-lime-dark:#8fb313;
   --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --color-ink: #111310;

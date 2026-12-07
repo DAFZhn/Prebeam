@@ -17,7 +17,7 @@ export interface ContinuousInputs {
   dp: number; fse: number; asBot: number; asTop: number; dNeg: number; bNeg: number; fyL: number;
 }
 export const DEFAULT_CONTINUOUS: ContinuousInputs = {
-  project: "Puente Río Seco – Tramos 1 y 2", element: "Viga continua V-C1", author: "",
+  project: "Proyecto de Ejemplo", element: "Viga continua V-C1", author: "",
   code: "318-19", phi: 0.75, gD: 1.2, gL: 1.6, fc: 4000, lambda: 1, fy: 40, fpu: 270,
   d: 35.55, h: 38.5, bw: 8, strands: [{ type: "1/2", qty: 12 }, { type: "none", qty: 0 }],
   stirrupBar: "#3", legs: 2, critical: "h/2", step: 4, rounding: 1, halveSpacing: true, supportWidth: 12,

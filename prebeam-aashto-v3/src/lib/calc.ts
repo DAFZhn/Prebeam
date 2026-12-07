@@ -34,7 +34,7 @@ export interface Inputs {
 }
 
 export const DEFAULT_INPUTS: Inputs = {
-  project: "Puente Río Seco – Tramo 2", element: "Viga pretensada V-01", author: "",
+  project: "Proyecto de Ejemplo", element: "Viga pretensada V-01", author: "",
   code: "318-19", phi: 0.75, gD: 1.2, gL: 1.6,
   fc: 4000, lambda: 1, fy: 40, fpu: 270,
   L: 60, d: 35.55, h: 38.5, bw: 8,
