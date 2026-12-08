@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 export const brandMark = readFileSync(new URL("./prebeam.svg", import.meta.url), "utf8");
 const drawings = {
+  "bridge-abutment": '<path d="M9 38h44v6H9zm9 0 4-28h6v28"/><path class="load" d="M28 16h26m-23 8h20m-18 7h15"/>',
   "aashto-elastomeric-bearing": '<path d="M5 10h54v6H5zM5 37h54v5H5z"/><path class="load" d="M13 19h38v15H13zM13 24h38m-38 5h38"/>',
   "shear-simple": '<path d="M8 34h48M12 37l-5 7h10zM52 37l-5 7h10z"/><path class="load" d="M22 9v17m-4-4 4 4 4-4m13-13v17m-4-4 4 4 4-4"/>',
   "continuous-beam": '<path d="M5 32h54M9 36l-4 6h8zm23 0-4 6h8zm23 0-4 6h8z"/><path class="load" d="M8 23q12 16 24-5 12 21 24 5"/>',

@@ -1,6 +1,6 @@
-# PreBeam 3.2.0
+# PreBeam 3.3.0
 
-La quinta herramienta permite verificar y dimensionar apoyos elastoméricos, importar las reacciones de la viga AASHTO y exportar la memoria de cálculo a Excel.
+La sexta herramienta analiza estribos de puente en voladizo. Incluye empujes de tierra, estabilidad, diseño del vástago y la zapata, y una memoria con fórmulas y gráficas que se puede imprimir o exportar a Excel.
 
 ## Producción
 

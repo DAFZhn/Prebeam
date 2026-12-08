@@ -1,3 +1,4 @@
+import {chartParts, type SheetChart} from "./xlsxCharts";
 /**
  * Escritor mínimo de libros de Excel (.xlsx, Office Open XML) sin dependencias.
  * Genera hojas con estilos, anchos de columna, celdas combinadas, paneles
@@ -31,6 +32,7 @@ export interface Sheet {
   /** alto de fila (puntos) por número de fila, base 1 */
   heights?: Record<number, number>;
   landscape?: boolean;
+  charts?: SheetChart[];
   tabColor?: string; // RRGGBB
 }
 
@@ -192,6 +194,7 @@ function sheetXml(sh: Sheet): string {
     merges +
     '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>' +
     `<pageSetup orientation="${sh.landscape === false ? "portrait" : "landscape"}" fitToWidth="1" fitToHeight="0"/>` +
+    (sh.charts?.length ? '<drawing r:id="rId1"/>' : "") +
     "</worksheet>"
   );
 }
@@ -298,6 +301,7 @@ export function buildXlsx(sheets: Sheet[], meta: WorkbookMeta = {}): Uint8Array 
   const OD = "http://schemas.openxmlformats.org/officeDocument/2006";
   const iso = new Date().toISOString().replace(/\.\d+Z$/, "Z");
 
+  const drawings = sheets.flatMap((s,i)=>s.charts?.length ? [chartParts(s.charts,i+1)] : []);
   const contentTypes =
     X +
     '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
@@ -308,7 +312,7 @@ export function buildXlsx(sheets: Sheet[], meta: WorkbookMeta = {}): Uint8Array 
     '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
     '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
     '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
-    "</Types>";
+    drawings.map(d=>d.overrides).join("") + "</Types>";
   const rootRels =
     X +
     `<Relationships xmlns="${NS_REL}">` +
@@ -350,6 +354,7 @@ export function buildXlsx(sheets: Sheet[], meta: WorkbookMeta = {}): Uint8Array 
     { name: "docProps/core.xml", data: enc.encode(core) },
     { name: "docProps/app.xml", data: enc.encode(app) },
   ];
+  for (const drawing of drawings) for (const part of drawing.files) files.push({name:part.name,data:enc.encode(part.xml)});
   return zipStore(files);
 }
 

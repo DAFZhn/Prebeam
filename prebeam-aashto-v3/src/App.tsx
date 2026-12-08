@@ -41,7 +41,7 @@ export default function App() {
               <div className="font-mono text-[8px] uppercase tracking-[.18em] text-white/55">Structural engineering tools</div></div>
           </div>
           <div className="flex items-center justify-end gap-2 sm:gap-5 font-mono text-[9px] uppercase tracking-[.12em] text-white/65">
-            <span className="hidden sm:inline">{tool.id==="aashto-elastomeric-bearing"?"AASHTO LRFD":"ACI 318"}</span><span className="hidden md:inline">Kip · Ft · In</span>
+            <span className="hidden sm:inline">{(tool.id==="aashto-elastomeric-bearing" || tool.id==="bridge-abutment")?"AASHTO LRFD":"ACI 318"}</span><span className="hidden md:inline">{tool.id==="bridge-abutment"?"kN · m · MPa":"Kip · Ft · In"}</span>
             <span className="hidden xl:flex items-center gap-2 text-[#c7f36b]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#c7f36b]" />Motor activo</span>
             <a className="catalog-return" href="/"><span aria-hidden="true">←</span> Volver al catálogo</a>
           </div>
@@ -74,7 +74,7 @@ export default function App() {
       <div className="mx-auto flex max-w-[1800px] flex-wrap items-end justify-between gap-4">
         <div><div className="text-sm font-black tracking-[-.03em]">PREBEAM®</div>
           <p className="mt-1 max-w-2xl text-[10px] leading-relaxed text-slate-500">Herramientas de apoyo para vigas pretensadas. Los resultados deben ser revisados por el ingeniero responsable.</p></div>
-        <p className="font-mono text-[9px] uppercase tracking-[.08em] text-slate-500">Referencia · ACI 318-19 Building Code Requirements for Structural Concrete</p>
+        <p className="font-mono text-[9px] uppercase tracking-[.08em] text-slate-500">{tool.id==="bridge-abutment"?"Referencia · AASHTO LRFD Bridge Design Specifications":"Referencia · ACI 318-19 Building Code Requirements for Structural Concrete"}</p>
       </div>
     </footer>
   </div>;
