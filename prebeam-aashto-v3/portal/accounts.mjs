@@ -1,3 +1,4 @@
+import { schema, projectService } from "./projects.mjs";
 import { companyService } from "./companies.mjs";
 import { expiry, permitted } from "./term.mjs";
 import { DatabaseSync } from "node:sqlite";
@@ -16,6 +17,8 @@ db.exec(`PRAGMA journal_mode=WAL;
 if (!db.prepare("PRAGMA table_info(users)").all().some(c => c.name === "valid_until")) db.exec("ALTER TABLE users ADD COLUMN valid_until INTEGER");
 db.exec("CREATE TABLE IF NOT EXISTS companies(id TEXT PRIMARY KEY,title TEXT NOT NULL,seats INTEGER NOT NULL CHECK(seats>0),manager TEXT NOT NULL UNIQUE REFERENCES users(name))");
 if (!db.prepare("PRAGMA table_info(users)").all().some(c => c.name === "company_id")) db.exec("ALTER TABLE users ADD COLUMN company_id TEXT REFERENCES companies(id)");
+db.exec("PRAGMA foreign_keys=ON");
+for (const statement of schema) db.exec(statement);
 const initialFile = join(directory, "primer-acceso.txt");
 function hash(password, salt = randomBytes(16).toString("hex")) {
   return salt + ":" + scryptSync(password, salt, 64).toString("hex");
@@ -38,8 +41,9 @@ export const normalize = name => String(name || "").trim().toLowerCase();
 export function create(name, password, active, tools, term="unlimited") {
   if (!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(name)) throw Error("Usa entre 3 y 40 letras, números, puntos, guiones o guiones bajos.");
   checkPassword(password);
-  if (get.get(name)) throw Error("Ese usuario ya existe.");
-  insert.run(name,hash(password),"user",Number(active),JSON.stringify(tools),expiry(term));
+  const encoded=hash(password);
+  if (get.get(name)) throw Object.assign(Error("Ese usuario ya existe."),{code:"USER_EXISTS"});
+  insert.run(name,encoded,"user",Number(active),JSON.stringify(tools),expiry(term));
 }
 function checkPassword(password) {
   if (typeof password!=="string" || password.length<12 || password.length>160) throw Error("La contraseña debe tener entre 12 y 160 caracteres.");
@@ -70,7 +74,7 @@ export function manage(name,active,tools,password,term="keep") {
   db.exec("BEGIN");
   try {
     db.prepare("UPDATE users SET active=?,tools=?,hash=?,valid_until=? WHERE name=?").run(Number(active),JSON.stringify(tools),password?hash(password):row.hash,expiry(term,row.valid_until),name);
-    if (!active || password) db.prepare("DELETE FROM sessions WHERE name=?").run(name);
+    db.prepare("DELETE FROM sessions WHERE name=?").run(name);
     db.exec("COMMIT");
   } catch(error){db.exec("ROLLBACK");throw error;}
 }
@@ -104,3 +108,5 @@ function transaction(work, write=true) {
   return result;
 }
 export const companies = companyService(transaction,hash,checkPassword);
+
+export const projects = projectService(transaction);

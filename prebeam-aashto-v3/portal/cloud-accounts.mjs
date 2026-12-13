@@ -1,9 +1,11 @@
+import { schema, projectService } from "./projects.mjs";
 import { companyService } from "./companies.mjs";
 import { expiry, permitted } from "./term.mjs";
 import postgres from "postgres";
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypto";
 import { catalog } from "./catalog.mjs";
 
+const tableNames = statement => statement.replace(/\b(users|companies|sessions|projects|project_links|project_access|calculations|revisions|calculations_project)\b/g,"prebeam_$1");
 const url = process.env.DATABASE_URL;
 
 const sql = url ? postgres(url, {ssl:"require",max:2,prepare:false,idle_timeout:20}) : null;
@@ -27,6 +29,7 @@ async function ready() {
     await tx`ALTER TABLE prebeam_users ADD COLUMN IF NOT EXISTS valid_until bigint`;
     await tx`CREATE TABLE IF NOT EXISTS prebeam_companies(id text PRIMARY KEY,title text NOT NULL,seats integer NOT NULL CHECK(seats>0),manager text UNIQUE NOT NULL REFERENCES prebeam_users(name))`;
     await tx`ALTER TABLE prebeam_users ADD COLUMN IF NOT EXISTS company_id text REFERENCES prebeam_companies(id)`;
+    for (const statement of schema) await tx.unsafe(tableNames(statement));
     const [admin] = await tx`SELECT name FROM prebeam_users WHERE role='admin' LIMIT 1`;
     if(!admin){
       const initial = process.env.PREBEAM_ADMIN_HASH;
@@ -47,7 +50,7 @@ export async function create(name,password,active,tools,term="unlimited") {
   if(!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(name))throw Error("Usuario inválido.");
   check(password);await ready();
   const rows=await sql`INSERT INTO prebeam_users VALUES(${name},${hash(password)},'user',${active},${tools}::text[],${expiry(term)}) ON CONFLICT DO NOTHING RETURNING name`;
-  if(!rows.length)throw Error("Ese usuario ya existe.");
+  if(!rows.length)throw Object.assign(Error("Ese usuario ya existe."),{code:"USER_EXISTS"});
 }
 export async function verify(name,password){
   await ready();const [row]=await sql`SELECT u.*, c.id AS leads_company FROM prebeam_users u LEFT JOIN prebeam_companies c ON c.manager=u.name WHERE u.name=${name}`;
@@ -74,7 +77,7 @@ export async function manage(name,active,tools,password,term="keep"){
     const until=expiry(term,prior.valid_until);
     const rows=await tx`UPDATE prebeam_users SET active=${active},valid_until=${until},tools=${tools}::text[],hash=coalesce(${password?hash(password):null},hash) WHERE name=${name} AND role='user' RETURNING name`;
     if(!rows.length)throw Error("Selecciona una cuenta de ingeniería.");
-    if(!active || password)await tx`DELETE FROM prebeam_sessions WHERE name=${name}`;
+    await tx`DELETE FROM prebeam_sessions WHERE name=${name}`;
   });
 }
 export async function changePassword(user,old,next){
@@ -91,7 +94,7 @@ async function transaction(work,write=true) {
     if (write) await tx`SELECT pg_advisory_xact_lock(168237553)`;
     function query(statement,args=[]) {
       let index=0;
-      const text=statement.replace(/\b(users|companies|sessions)\b/g,"prebeam_$1").replace(/\?/g,()=>"$"+(++index));
+      const text=tableNames(statement).replace(/\?/g,()=>"$"+(++index));
       return tx.unsafe(text,args);
     }
     return work({
@@ -102,3 +105,5 @@ async function transaction(work,write=true) {
   });
 }
 export const companies = companyService(transaction,hash,check);
+
+export const projects = projectService(transaction);

@@ -18,7 +18,7 @@ export function GeometryScreen({ input: i, result: r }: P) {
         title="Alzado del estribo"
         subtitle="Dibujo paramétrico: se redibuja con cada dato de entrada"
         right={
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4 [&>label]:text-white">
             <Check label="Cotas" checked={layers.dims} onChange={(v) => setLayers({ ...layers, dims: v })} />
             <Check label="Cargas" checked={layers.loads} onChange={(v) => setLayers({ ...layers, loads: v })} />
             <Check label="Presión de contacto" checked={layers.pressure} onChange={(v) => setLayers({ ...layers, pressure: v })} />

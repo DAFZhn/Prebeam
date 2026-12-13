@@ -71,7 +71,7 @@ export default function AashtoTool() {
   const ex = useMemo(() => (res ? computeExtras(res) : null), [res]);
   const g = res ? (res.kind === "int" ? res.df.int : res.df.ext) : null;
 
-  return <><ToolFrame nav={NAV} actions={actions} printHeader={printHeader}
+  return <><ToolFrame calculation={history.state} nav={NAV} actions={actions} printHeader={printHeader}
     badges={<><Pill>AASHTO LRFD</Pill><Pill>HL-93</Pill><Pill>Viga simplemente apoyada</Pill><Pill>Pretensado + losa compuesta</Pill>{res && <Pill>Viga {kindName(res.kind)}{res.auto ? " (gobernante)" : ""}</Pill>}<Pill>Sistema inglés</Pill></>}
     aside={<AashtoInputPanel inp={inp} set={set} res={res} />}>
     {!out.ok && <InputIssues errors={out.errors} blank={isBlank} onExample={loadExample} />}

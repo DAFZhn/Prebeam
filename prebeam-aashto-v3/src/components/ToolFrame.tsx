@@ -1,12 +1,14 @@
+import ProjectBar from "./ProjectBar";
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "../utils/cn";
 
 export interface NavItem { id: string; label: string }
 interface Props {
-  selectedSection?: string; onSelectSection?: (id: string) => void; nav: NavItem[]; actions?: ReactNode; badges?: ReactNode; printHeader?: ReactNode; aside: ReactNode; children: ReactNode;
+  calculation: object;
+  selectedSection?: string; onSelectSection?: (id: string) => void; nav: NavItem[]; actions?: ReactNode; badges?: ReactNode; printHeader?: ReactNode; aside?: ReactNode; children: ReactNode;
 }
 
-export default function ToolFrame({ nav, selectedSection, onSelectSection, actions, badges, printHeader, aside, children }: Props) {
+export default function ToolFrame({ calculation, nav, selectedSection, onSelectSection, actions, badges, printHeader, aside, children }: Props) {
   const [active, setActive] = useState(nav[0]?.id ?? "");
   useEffect(() => {
     if (onSelectSection) return;
@@ -19,6 +21,7 @@ export default function ToolFrame({ nav, selectedSection, onSelectSection, actio
   }, [nav,onSelectSection]);
 
   return <>
+    <ProjectBar state={calculation}/>
     <nav className="no-print sticky top-0 z-40 border-b border-[#111310] bg-[#fffffc]/95 backdrop-blur-xl" aria-label="Secciones de la herramienta">
       <div className="mx-auto flex max-w-[1800px] items-center gap-1 overflow-x-auto px-4 py-2.5 scroll-thin">
         <span className="mr-2 hidden font-mono text-[9px] font-semibold uppercase tracking-[.16em] text-slate-400 xl:block">En esta herramienta</span>
@@ -31,8 +34,8 @@ export default function ToolFrame({ nav, selectedSection, onSelectSection, actio
       {badges && <div className="mx-auto flex max-w-[1800px] flex-wrap gap-2 border-t border-[#e2e4db] px-4 py-2">{badges}</div>}
     </nav>
     {printHeader}
-    <main className="mx-auto grid max-w-[1800px] gap-6 px-4 py-7 lg:grid-cols-[360px_minmax(0,1fr)] lg:px-6 lg:py-9">
-      <aside className="no-print scroll-thin lg:sticky lg:top-[112px] lg:max-h-[calc(100vh-130px)] lg:self-start lg:overflow-y-auto lg:rounded-xl">{aside}</aside>
+    <main className="mx-auto grid max-w-[1800px] gap-6 px-4 py-7 lg:grid-cols-[360px_minmax(0,1fr)] lg:px-6 lg:py-9" style={aside ? undefined : {gridTemplateColumns:"minmax(0,1fr)"}}>
+      {aside && <aside className="no-print scroll-thin lg:sticky lg:top-[112px] lg:max-h-[calc(100vh-130px)] lg:self-start lg:overflow-y-auto lg:rounded-xl">{aside}</aside>}
       <div className="min-w-0 space-y-12">{children}</div>
     </main>
   </>;

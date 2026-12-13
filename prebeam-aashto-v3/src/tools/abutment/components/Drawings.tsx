@@ -3,6 +3,9 @@ import type { AbutmentInput, AbutmentResult } from "../engine/abutment";
 interface Layers { dims: boolean; loads: boolean; pressure: boolean; soil: boolean }
 export const DEFAULT_LAYERS: Layers = { dims: true, loads: true, pressure: true, soil: true };
 
+const drawingClass = "mx-auto block h-auto w-full rounded-lg border border-slate-200 bg-white md:max-h-[min(60vh,25rem)] md:max-w-[34rem]";
+const figureClass = "grid items-center gap-4 md:grid-cols-[minmax(0,3fr)_minmax(10rem,2fr)]";
+
 const S = 62; // px por metro
 
 function useFrame(i: AbutmentInput, extraRight = 3) {
@@ -75,7 +78,8 @@ export function AbutmentDrawing({ input: i, result: r, comboId, layers }: { inpu
   const fl = (v: number) => Math.max(0.5, Math.min(1.5, v * scale));
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-lg border border-slate-200 bg-white" role="img" aria-label="Alzado del estribo">
+    <figure className={figureClass}>
+    <svg viewBox={`0 0 ${W} ${H}`} className={drawingClass} role="img" aria-label="Alzado del estribo">
       <defs>
         <pattern id="soil" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
           <rect width="8" height="8" fill="#f3e8cf" />
@@ -115,22 +119,22 @@ export function AbutmentDrawing({ input: i, result: r, comboId, layers }: { inpu
         <g>
           {/* vertical superestructura */}
           <Arrow x1={X(bx)} y1={Y(top + 0.45 + fl(i.DCsup + i.DWsup + i.LLsup))} x2={X(bx)} y2={Y(top + 0.45)} color="#1d4ed8" w={2.4} />
-          <text x={X(bx) + 6} y={Y(top + 0.5 + fl(i.DCsup + i.DWsup + i.LLsup) * 0.6)} fontSize={11} fill="#1d4ed8" fontFamily="ui-monospace,monospace">DC+DW+LL = {(i.DCsup + i.DWsup + i.LLsup).toFixed(0)} kN/m</text>
+          <text x={X(bx) + 6} y={Y(top + 0.5 + fl(i.DCsup + i.DWsup + i.LLsup) * 0.6)} fontSize={11} fill="#1d4ed8" fontFamily="ui-monospace,monospace">DC+DW+LL</text>
           {/* frenado */}
           {i.BR > 0 && (
             <>
               <Arrow x1={X(bx + 1.6)} y1={Y(i.yBR)} x2={X(bx + 0.9)} y2={Y(i.yBR)} color="#7c3aed" />
-              <text x={X(bx + 1.65)} y={Y(i.yBR) + 4} fontSize={11} fill="#7c3aed" fontFamily="ui-monospace,monospace">BR {i.BR.toFixed(0)}</text>
+              <text x={X(bx + 1.65)} y={Y(i.yBR) + 4} fontSize={11} fill="#7c3aed" fontFamily="ui-monospace,monospace">BR</text>
             </>
           )}
           {/* empuje activo */}
           <polygon points={poly([[i.B, 0], [i.B, r.Hp], [i.B + Math.min(1.6, (r.Ph / r.Hp) * 0.04 * 6 + 0.3), 0]])} fill="#ef4444" fillOpacity={0.15} stroke="#b91c1c" strokeDasharray="4 3" />
           <Arrow x1={X(i.B + 1.7)} y1={Y(r.Hp / 3)} x2={X(i.B + 0.05)} y2={Y(r.Hp / 3)} color="#b91c1c" w={2.4} />
-          <text x={X(i.B + 0.25)} y={Y(r.Hp / 3) - 7} fontSize={11} fill="#b91c1c" fontFamily="ui-monospace,monospace">Ph = {r.Ph.toFixed(1)} kN/m</text>
+          <text x={X(i.B + 0.25)} y={Y(r.Hp / 3) - 7} fontSize={11} fill="#b91c1c" fontFamily="ui-monospace,monospace">Ph</text>
           {i.useLS && r.heq > 0 && (
             <>
               <Arrow x1={X(i.B + 1.7)} y1={Y(r.Hp / 2)} x2={X(i.B + 0.05)} y2={Y(r.Hp / 2)} color="#ea580c" />
-              <text x={X(i.B + 0.25)} y={Y(r.Hp / 2) - 6} fontSize={11} fill="#ea580c" fontFamily="ui-monospace,monospace">LS (h_eq = {r.heq.toFixed(2)} m)</text>
+              <text x={X(i.B + 0.25)} y={Y(r.Hp / 2) - 6} fontSize={11} fill="#ea580c" fontFamily="ui-monospace,monospace">LS</text>
             </>
           )}
           {/* resultante */}
@@ -138,7 +142,7 @@ export function AbutmentDrawing({ input: i, result: r, comboId, layers }: { inpu
             <g>
               <Arrow x1={X(combo.xbar)} y1={Y(-0.6)} x2={X(combo.xbar)} y2={Y(0.02)} color="#047857" />
               <circle cx={X(combo.xbar)} cy={Y(0)} r={4} fill="#047857" />
-              <text x={X(combo.xbar)} y={Y(-1.35)} textAnchor="middle" fontSize={11} fill="#047857" fontFamily="ui-monospace,monospace">R: x̄ = {combo.xbar.toFixed(2)} m · e = {combo.e.toFixed(2)} m</text>
+              <text x={X(combo.xbar)} y={Y(-1.35)} textAnchor="middle" fontSize={11} fill="#047857" fontFamily="ui-monospace,monospace">R</text>
             </g>
           )}
         </g>
@@ -156,9 +160,19 @@ export function AbutmentDrawing({ input: i, result: r, comboId, layers }: { inpu
           {i.Df > 0 && <Dim x1={X(xmin)} y1={Y(i.hf)} x2={X(xmin)} y2={Y(i.hf + i.Df)} label={`Df = ${i.Df.toFixed(2)}`} off={0.1 * S} side="v" />}
         </g>
       )}
-      <text x={10} y={20} fontSize={12} fontWeight={700} fill="#0f172a">{combo.def.name}</text>
-      <text x={10} y={36} fontSize={11} fill="#475569">Alzado (por metro de ancho) · unidades: m, kN, kPa</text>
     </svg>
+    <figcaption className="space-y-2 text-sm leading-relaxed">
+      <strong>{combo.def.name}</strong>
+      <p>Alzado por metro de ancho · m, kN, kPa</p>
+      {layers.loads && <dl className="space-y-1">
+        <div><dt className="inline font-semibold text-blue-700">DC + DW + LL</dt> · <dd className="inline">{(i.DCsup+i.DWsup+i.LLsup).toFixed(0)} kN/m</dd></div>
+        {i.BR>0 && <div><dt className="inline font-semibold text-violet-700">BR</dt> · <dd className="inline">{i.BR.toFixed(0)} kN/m</dd></div>}
+        <div><dt className="inline font-semibold text-red-700">Ph</dt> · <dd className="inline">{r.Ph.toFixed(1)} kN/m</dd></div>
+        {i.useLS && r.heq>0 && <div><dt className="inline font-semibold text-orange-800">LS</dt> · <dd className="inline">h equivalente = {r.heq.toFixed(2)} m</dd></div>}
+        {combo.V>0 && <div><dt className="inline font-semibold text-emerald-800">Resultante</dt> · <dd className="inline">x̄ = {combo.xbar.toFixed(2)} m · e = {combo.e.toFixed(2)} m</dd></div>}
+      </dl>}
+    </figcaption>
+    </figure>
   );
 }
 
@@ -166,7 +180,7 @@ export function AbutmentDrawing({ input: i, result: r, comboId, layers }: { inpu
 /* Esquema de armado                                                   */
 /* ------------------------------------------------------------------ */
 export function RebarDrawing({ input: i, result: r }: { input: AbutmentInput; result: AbutmentResult }) {
-  const { X, Y, W, H, xmax } = useFrame(i, 1.2);
+  const { X, Y } = useFrame(i, 1.2);
   const xs = i.Lt + i.tBot;
   const top = i.hf + i.hs;
   const poly = (pts: [number, number][]) => pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ");
@@ -176,7 +190,8 @@ export function RebarDrawing({ input: i, result: r }: { input: AbutmentInput; re
   const hook = Math.max(0.4, r.stem.ldb / 1000 * 0.4);
   const frontX = (y: number) => i.Lt + ((i.tBot - i.tTop) * (y - i.hf)) / i.hs;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-lg border border-slate-200 bg-white" role="img" aria-label="Esquema de armado">
+    <figure className={figureClass}>
+    <svg viewBox={`${X(Math.min(0,xs-cs-hook-0.3))-16} ${Y(top)-16} ${(i.B-Math.min(0,xs-cs-hook-0.3))*S+32} ${top*S+32}`} className={drawingClass} role="img" aria-label="Esquema de armado">
       <rect x={X(0)} y={Y(i.hf)} width={i.B * S} height={i.hf * S} fill="#f1f5f9" stroke="#0f172a" strokeWidth={1.8} />
       <polygon points={poly([[i.Lt, i.hf], [xs, i.hf], [xs, top], [xs - i.tTop, top]])} fill="#f1f5f9" stroke="#0f172a" strokeWidth={1.8} />
       <line x1={X(i.Lt)} y1={Y(i.hf)} x2={X(xs)} y2={Y(i.hf)} stroke="#f1f5f9" strokeWidth={2.4} />
@@ -188,28 +203,16 @@ export function RebarDrawing({ input: i, result: r }: { input: AbutmentInput; re
       <polyline points={poly([[xs - 0.45, i.hf - cf], [i.B - cf, i.hf - cf], [i.B - cf, i.hf - cf - 0.25]])} fill="none" stroke={bar} strokeWidth={3.2} />
       {/* Puntera: acero inferior */}
       <polyline points={poly([[cf, cf + 0.25], [cf, cf], [xs + 0.3, cf]])} fill="none" stroke={bar} strokeWidth={3.2} />
-      {/* Acero longitudinal de temperatura (puntos en la sección) */}
-      {[0.2, 0.4, 0.6, 0.8].map((t, k) => (
-        <circle key={k} cx={X(xs - cs - 0.0)} cy={Y(i.hf + i.hs * t)} r={2.6} fill="#0f766e" opacity={0} />
-      ))}
-      {/* Llamadas */}
-      <g fontSize={12} fontFamily="ui-monospace,monospace" fill="#0f172a">
-        <line x1={X(xs - cs)} y1={Y(i.hf + i.hs * 0.55)} x2={X(xmax - 0.2)} y2={Y(i.hf + i.hs * 0.55)} stroke="#64748b" strokeDasharray="3 3" />
-        <text x={X(xmax - 0.15)} y={Y(i.hf + i.hs * 0.55) - 14} textAnchor="end">Vástago (cara posterior)</text>
-        <text x={X(xmax - 0.15)} y={Y(i.hf + i.hs * 0.55) + 4} textAnchor="end">Ø{r.stem.db} @ {(r.stem.s / 1000).toFixed(3)} m</text>
-        <text x={X(xmax - 0.15)} y={Y(i.hf + i.hs * 0.55) + 20} textAnchor="end" fill="#475569">As = {r.stem.AsProv.toFixed(0)} mm²/m (req. {r.stem.AsReq.toFixed(0)})</text>
-
-        <line x1={X(xs + 0.4)} y1={Y(i.hf - cf)} x2={X(xmax - 0.2)} y2={Y(i.hf - cf) - 38} stroke="#64748b" strokeDasharray="3 3" />
-        <text x={X(xmax - 0.15)} y={Y(i.hf - cf) - 58} textAnchor="end">Talón (superior): Ø{r.heel.db} @ {(r.heel.s / 1000).toFixed(3)} m</text>
-
-        <text x={X(0.0)} y={Y(0) + 24}>Puntera (inferior): Ø{r.toe.db} @ {(r.toe.s / 1000).toFixed(3)} m</text>
-        <text x={X(frontX(top) - 1.6)} y={Y(i.hf + i.hs * 0.5)} textAnchor="start" fill="#0f766e">Cara frontal: As,temp = {r.stem.AsTemp.toFixed(0)} mm²/m</text>
-        <text x={X(frontX(top) - 1.6)} y={Y(i.hf + i.hs * 0.5) + 16} fill="#0f766e">Horizontal: As,temp (ambas caras)</text>
-      </g>
-      <g fontSize={11} fill="#475569">
-        <text x={10} y={20} fontWeight={700} fill="#0f172a" fontSize={12}>Esquema de armado (indicativo)</text>
-        <text x={10} y={36}>ld,b ≈ {r.stem.ldb.toFixed(0)} mm (vástago) · gancho 90° hacia la puntera · recubrimientos del dato de entrada</text>
-      </g>
     </svg>
+    <figcaption className="space-y-3 text-sm leading-relaxed">
+      <dl className="space-y-2">
+        <div><dt className="font-bold text-amber-800">Vástago · cara posterior</dt><dd>Ø{r.stem.db} @ {(r.stem.s/1000).toFixed(3)} m<br/>As provisto {r.stem.AsProv.toFixed(0)} mm²/m · requerido {r.stem.AsReq.toFixed(0)} mm²/m</dd></div>
+        <div><dt className="font-bold text-teal-800">Cara frontal · línea discontinua</dt><dd>As,temp = {r.stem.AsTemp.toFixed(0)} mm²/m<br/>Horizontal en ambas caras</dd></div>
+        <div><dt className="font-bold">Talón · superior</dt><dd>Ø{r.heel.db} @ {(r.heel.s/1000).toFixed(3)} m</dd></div>
+        {i.Lt>0 && <div><dt className="font-bold">Puntera · inferior</dt><dd>Ø{r.toe.db} @ {(r.toe.s/1000).toFixed(3)} m</dd></div>}
+      </dl>
+      <p className="text-xs text-slate-600">Esquema indicativo · ld,b ≈ {r.stem.ldb.toFixed(0)} mm en el vástago. Gancho de 90° hacia la puntera. Recubrimientos según los datos de entrada.</p>
+    </figcaption>
+    </figure>
   );
 }

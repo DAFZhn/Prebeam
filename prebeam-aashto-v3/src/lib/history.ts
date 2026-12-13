@@ -1,3 +1,4 @@
+import {projectContext} from "./project";
 import { useCallback, useEffect, useReducer } from "react";
 
 /**
@@ -119,6 +120,11 @@ export interface HistoryApi<T> {
 }
 
 function loadSaved<T>(o: UseHistoryOptions<T>): T | null {
+  if (projectContext?.project) {
+    const state=projectContext.state;
+    if (!state) return null;
+    return o.revive ? o.revive(state) : state as T;
+  }
   if (!o.storageKey) return null;
   try {
     const raw = localStorage.getItem(document.documentElement.dataset.account + ":" + o.storageKey);
@@ -142,7 +148,7 @@ export function useHistory<T extends object>(init: () => T, opts: UseHistoryOpti
 
   // autoguardado del estado actual (no del historial)
   useEffect(() => {
-    if (!opts.storageKey) return;
+    if (!opts.storageKey || projectContext?.project) return;
     try {
       localStorage.setItem(document.documentElement.dataset.account + ":" + opts.storageKey, JSON.stringify(s.present));
     } catch {

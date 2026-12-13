@@ -76,7 +76,7 @@ export default function BearingTool() {
   };
 
   return (
-    <ToolFrame nav={sections} selectedSection={tab} onSelectSection={setTab}
+    <ToolFrame calculation={history.state} nav={sections} selectedSection={tab} onSelectSection={setTab}
       actions={<><ActionButton onClick={loadFromBeam} title="Importar de viga AASHTO guardada" aria-label="Importar de viga AASHTO guardada"><Import className="h-4 w-4"/> <span className="hidden xl:inline">Importar viga</span></ActionButton><ToolActions history={history} onExample={()=>replace(DEFAULT_BEARING)}
         onReset={()=>replace(blankBearing(inp.author))} onExcel={exportExcel}
         onCsv={()=>res && download("apoyo-elastomerico.csv",bearingCsv(res),"text/csv")} exportDisabled={!res} /></>}

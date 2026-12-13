@@ -52,7 +52,7 @@ export default function ShearTool() {
     <div className="text-xl font-black">PREBEAM · CORTANTE VERTICAL EN VIGAS PRETENSADAS</div>
     <div className="mt-2 grid grid-cols-3 gap-4 text-xs"><span><b>Proyecto:</b> {inp.project}</span><span><b>Elemento:</b> {inp.element}</span><span><b>Calculó:</b> {inp.author||"—"}</span></div>
     <div className="mt-1 text-[10px]">{inp.code==="318-19"?"ACI 318-19":"ACI 318-99"} · Unidades kip, ft, in · Resultados para revisión del ingeniero responsable.</div></div>;
-  return <><ToolFrame nav={NAV} actions={actions} printHeader={printHeader}
+  return <><ToolFrame calculation={history.state} nav={NAV} actions={actions} printHeader={printHeader}
     badges={<><Pill>{inp.code==="318-19"?"ACI 318-19":"ACI 318-99"}</Pill><Pill>Método simplificado Vc</Pill><Pill>Viga simplemente apoyada</Pill><Pill>Sistema inglés</Pill></>}
     aside={<InputPanel inp={inp} set={set} res={res}/>}>
     {!out.ok&&<InputIssues errors={out.errors} blank={isBlank} onExample={loadExample}/>}

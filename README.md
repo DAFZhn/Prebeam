@@ -1,10 +1,12 @@
-# PreBeam 3.3.0
+# PreBeam 3.4.0
 
-La sexta herramienta analiza estribos de puente en voladizo. Incluye empujes de tierra, estabilidad, diseño del vástago y la zapata, y una memoria con fórmulas y gráficas que se puede imprimir o exportar a Excel.
+PreBeam reúne seis herramientas de cálculo estructural. Esta versión añade proyectos personales y de empresa, historial de versiones, guardado de copias y enlaces de consulta con gráficas. [Ver especificación](specs/cambios/proyectos.md).
+
+Abre **PreBeam.code-workspace** en VS Code. Consulta la [guía de desarrollo local](prebeam-aashto-v3/VS-CODE.md).
 
 ## Producción
 
-[PreBeam en Vercel](https://prebeam.vercel.app/) usa Neon PostgreSQL para cuentas, permisos y sesiones. El directorio raíz del proyecto en Vercel es `prebeam-aashto-v3`. Configura DATABASE_URL y PREBEAM_ADMIN_HASH en producción. El recálculo de losa y la exportación de su libro requieren la edición Windows con Excel.
+[PreBeam en Vercel](https://prebeam.vercel.app/) usa Neon PostgreSQL para cuentas, permisos, sesiones y proyectos. El despliegue con la CLI de Vercel se ejecuta desde `prebeam-aashto-v3`. Configura DATABASE_URL y PREBEAM_ADMIN_HASH en producción. El recálculo de losa y la exportación de su libro requieren la edición Windows con Excel.
 
 ## Portal local
 

@@ -1,6 +1,6 @@
 import { brandMark, toolMark, bridgeDrawing } from "./marks.mjs";
 import { catalog } from "./catalog.mjs";
-const esc = value => String(value).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+export const esc = value => String(value).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const form = (url,content) => '<form method="post" action="'+url+'">'+content+'</form>';
 const field=(text,name,type="text",extra="")=>'<label>'+text+'<input type="'+type+'" name="'+name+'" required '+extra+'></label>';
 const username=field("Usuario","name","text",'autocomplete="username" maxlength="40"');
@@ -9,7 +9,7 @@ const button=(name)=>'<button>'+name+'</button>';
 const checks=(selected)=>'<fieldset><legend>Herramientas autorizadas</legend>'+catalog.map(t=>'<label class="check"><input type="checkbox" name="tool" value="'+t.id+'" '+(selected.includes(t.id)?"checked":"")+'>'+esc(t.title)+'</label>').join("")+'</fieldset>';
 
 export function page(user,title,body) {
- return '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreBeam · '+esc(title)+'</title><link rel="icon" type="image/svg+xml" href="/prebeam.svg"><link rel="stylesheet" href="/portal.css"><script src="/portal-motion.js" defer></script><header><a class="brand" href="/" aria-label="PreBeam, inicio">'+brandMark+'<span class="lockup"><b>PREBEAM <sup>®</sup></b><small>Structural engineering tools</small></span></a><nav><a href="/">Catálogo</a>'+(user?.role==="admin"?'<a href="/admin">Administración</a>':user?.leadsCompany?'<a href="/empresa">Mi empresa</a>':'')+(user?'<a href="/cuenta">'+esc(user.name)+'</a>'+form("/salir",button("Salir")):'<a href="/acceso">Ingresar</a>')+'</nav></header><main>'+body+'</main></html>';
+ return '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PreBeam · '+esc(title)+'</title><link rel="icon" type="image/svg+xml" href="/prebeam.svg"><link rel="stylesheet" href="/portal.css"><script src="/portal-motion.js" defer></script><header><a class="brand" href="/" aria-label="PreBeam, inicio">'+brandMark+'<span class="lockup"><b>PREBEAM <sup>®</sup></b><small>Structural engineering tools</small></span></a><nav><a href="/">Catálogo</a>'+(user?.role==="admin"?'<a href="/admin">Administración</a>':user?.leadsCompany?'<a href="/empresa">Mi empresa</a>':'')+(user?'<a href="/proyectos">Proyectos</a><a href="/cuenta">'+esc(user.name)+'</a>'+form("/salir",button("Salir")):'<a href="/acceso">Ingresar</a>')+'</nav></header><main>'+body+'</main></html>';
 }
 export function home(user) {
  const cards = catalog.map(tool => {
@@ -41,7 +41,7 @@ function deleteUserControl(user, groups) {
  if(groups.some(group=>group.manager===user.name))
    return '<p>Para eliminar esta cuenta, designa primero otro administrador en <a href="/empresas">Empresas</a>.</p>';
  const confirmation='<label class="check"><input type="checkbox" name="confirm" value="yes" required>Confirmo que quiero eliminar a '+esc(user.name)+'.</label>';
- return '<details><summary>Eliminar usuario</summary><p>Esta acción es permanente y cierra todas las sesiones de esta cuenta.</p>'+
+ return '<details><summary>Eliminar usuario</summary><p>Se eliminarán la cuenta y sus proyectos personales, incluidos los compartidos, y se cerrarán sus sesiones. Los proyectos de empresa se conservarán.</p>'+
    form("/eliminar-usuario",hidden("name",user.name)+confirmation+'<button class="delete-user">Eliminar definitivamente</button>')+'</details>';
 }
 export function admin(user,users,message="",groups=[]) {
@@ -81,7 +81,7 @@ function roster(group,members) {
 }
 function deleteCompanyControl(group,count) {
  const affected=count===1?"1 cuenta asociada":count+" cuentas asociadas";
- return '<details><summary>Eliminar empresa</summary><p>La eliminación es permanente. Se conservarán los registros de usuarios. Se desactivará el acceso de todo el equipo y se cerrarán sus sesiones.</p>'+
+ return '<details><summary>Eliminar empresa</summary><p>Se eliminarán los proyectos de la empresa y su historial. Se conservarán las cuentas y sus proyectos personales. Se desactivará el acceso de todo el equipo y se cerrarán sus sesiones.</p>'+
    form("/eliminar-empresa",hidden("company",group.id)+'<label class="check"><input type="checkbox" name="confirm" value="yes" required>Confirmo que quiero eliminar '+esc(group.title)+' y desactivar '+affected+'.</label><button class="delete-user">Eliminar empresa definitivamente</button>')+'</details>';
 }
 export function enterpriseAdmin(user,users,groups,message="") {

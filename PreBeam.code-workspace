@@ -1,0 +1,110 @@
+{
+  "folders": [
+    {
+      "name": "PreBeam",
+      "path": "prebeam-aashto-v3"
+    },
+    {
+      "name": "Especificaciones",
+      "path": "specs"
+    }
+  ],
+  "settings": {
+    "git.openRepositoryInParentFolders": "always",
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/dist": true,
+      "**/.vercel": true,
+      "**/*.log": true
+    },
+    "terminal.integrated.cwd": "${workspaceFolder:PreBeam}"
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "PreBeam · Iniciar",
+        "type": "shell",
+        "command": "npm",
+        "windows": {
+          "command": "npm.cmd"
+        },
+        "args": [
+          "run",
+          "dev"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:PreBeam}"
+        },
+        "problemMatcher": [],
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        }
+      },
+      {
+        "label": "PreBeam · Abrir última compilación",
+        "type": "shell",
+        "command": "npm",
+        "windows": {
+          "command": "npm.cmd"
+        },
+        "args": [
+          "run",
+          "preview"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:PreBeam}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "PreBeam · Ejecutar pruebas",
+        "type": "shell",
+        "command": "npm",
+        "windows": {
+          "command": "npm.cmd"
+        },
+        "args": [
+          "run",
+          "test"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:PreBeam}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "PreBeam · Compilar",
+        "type": "shell",
+        "command": "npm",
+        "windows": {
+          "command": "npm.cmd"
+        },
+        "args": [
+          "run",
+          "build"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:PreBeam}"
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "PreBeam · Instalar dependencias",
+        "type": "shell",
+        "command": "npm",
+        "windows": {
+          "command": "npm.cmd"
+        },
+        "args": [
+          "ci"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder:PreBeam}"
+        },
+        "problemMatcher": []
+      }
+    ]
+  }
+}

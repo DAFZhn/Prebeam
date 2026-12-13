@@ -40,11 +40,15 @@ export function companyService(transaction, hash, checkPassword) {
       const used = id ? await count(db,id) : 0;
       if (seats < used + (lead.company_id ? 0 : 1)) throw Error("Los cupos deben cubrir todas las cuentas asignadas, incluido el administrador.");
       if (id) {
-        await company(db,id);
+        const prior = await company(db,id);
+        if (prior.manager !== manager) {
+          await db.run("DELETE FROM sessions WHERE name=? OR name=?", [prior.manager,manager]);
+        }
         await db.run("UPDATE companies SET title=?,seats=?,manager=? WHERE id=?", [title,seats,manager,id]);
       } else {
         id = randomUUID();
         await db.run("INSERT INTO companies(id,title,seats,manager) VALUES(?,?,?,?)",[id,title,seats,manager]);
+        await db.run("DELETE FROM sessions WHERE name=?", [manager]);
       }
       await db.run("UPDATE users SET company_id=? WHERE name=?", [id,manager]);
     }),
@@ -68,6 +72,7 @@ export function companyService(transaction, hash, checkPassword) {
         throw Error("Designa otro administrador interno antes de mover esta cuenta.");
       if (id) await space(db,id);
       await db.run("UPDATE users SET company_id=? WHERE name=?", [id || null,name]);
+      await db.run("DELETE FROM sessions WHERE name=?", [name]);
     }),
     add: (actor,id,name,password) => transaction(async db => {
       const group = await company(db,id);

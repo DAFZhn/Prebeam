@@ -1,3 +1,4 @@
+import { plotCells } from "./plotData";
 import { useState } from "react";
 import { Activity, Layers, ClipboardList, Boxes, Calculator, FileSpreadsheet, Redo2, RotateCcw, Undo2 } from "lucide-react";
 import { Kpi } from "../../components/Kpis";
@@ -14,13 +15,7 @@ const groups = [
   { id: "baranda", label: "Barandas", sheets: [5] },
   { id: "auxiliar", label: "θ y β", sheets: [10] },
 ];
-const summary: Record<string, [string, number, string, string][]> = {
-  losa: [["Mu voladizo",7,"C6","kip·ft"], ["Mu apoyo",8,"C6","kip·ft"], ["Mu claro",9,"C6","kip·ft"]],
-  diafragma: [["Momento negativo · magnitud",1,"C82","kip·ft"], ["Momento positivo",1,"C83","kip·ft"], ["Cortante último",2,"F63","kip"]],
-  barrera: [["Carga transversal Ft",4,"E121","kip"], ["Resistencia Rw",4,"E120","kip"], ["Longitud crítica",4,"E116","ft"]],
-  baranda: [["Carga transversal Ft",5,"E191","kip"], ["Resistencia Rw",5,"E190","kip"], ["Longitud crítica",5,"E186","ft"]],
-  auxiliar: [["θ · viga interna",10,"N32","°"], ["β · viga interna",10,"O32",""]],
-};
+import { summary } from "./summary";
 const format = new Intl.NumberFormat("es-HN", { maximumSignificantDigits: 9 });
 const emptyEdits = (): Edits => ({});
 const exampleErrors = sheets.flatMap((sheet) =>
@@ -95,7 +90,7 @@ export default function BridgeDeckTool() {
     }
   }
 
-  return <ToolFrame badges={<><Pill>{group.label}</Pill><Pill>{sheet.name}</Pill></>} nav={[{ id: "deck-summary", label: "Resumen" }, { id: "deck-charts", label: "Gráficas" }, { id: "deck-memory", label: "Memoria" }]}
+  return <ToolFrame calculation={current ? {...edits, __summary: Object.fromEntries([...plotCells,...Object.values(summary).flat().map(([,id,address]):[number,string]=>[id,address])].map(([id,address])=>[keyOf(id,address),readCell(id,address,values)]))} : edits} badges={<><Pill>{group.label}</Pill><Pill>{sheet.name}</Pill></>} nav={[{ id: "deck-summary", label: "Resumen" }, { id: "deck-charts", label: "Gráficas" }, { id: "deck-memory", label: "Memoria" }]}
     actions={<>
       <ActionButton onClick={history.undo} disabled={!history.canUndo} aria-label="Deshacer"><Undo2 size={16} /></ActionButton>
       <ActionButton onClick={history.redo} disabled={!history.canRedo} aria-label="Rehacer"><Redo2 size={16} /></ActionButton>

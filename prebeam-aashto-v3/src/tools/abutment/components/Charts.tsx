@@ -17,7 +17,13 @@ function Frame({ title, subtitle, children }: { title: string; subtitle?: string
 }
 
 export function Charts({ input: i, result: r }: { input: AbutmentInput; result: AbutmentResult }) {
-  const { pData, stem, stemAs, ratios, contrib, earth } = chartData(i, r);
+  return <AbutmentPlots data={chartData(i,r)} Lt={i.Lt} toeDiagram={r.toeDiagram} qa={i.qa} Lh={r.Lh} heelDiagram={r.heelDiagram} combos={r.combos}/>;
+}
+export function AbutmentPlots({data,Lt,toeDiagram,qa,Lh,heelDiagram,combos}:{
+  data:ReturnType<typeof chartData>;Lt:number;toeDiagram:AbutmentResult["toeDiagram"];qa:number;Lh:number;heelDiagram:AbutmentResult["heelDiagram"];
+  combos:Pick<AbutmentResult["combos"][number],"def">[]
+}){
+  const { pData, stem, stemAs, ratios, contrib, earth } = data;
   return (
     <div className="grid gap-5 xl:grid-cols-2 print:grid-cols-1 [&>section]:break-inside-avoid">
       <Frame title="Presión de contacto bajo la zapata" subtitle="kPa vs. distancia desde la puntera, por combinación">
@@ -27,8 +33,8 @@ export function Charts({ input: i, result: r }: { input: AbutmentInput; result: 
           <YAxis tick={axis} />
           <Tooltip />
           <Legend />
-          {r.combos.map((c, k) => <Area key={c.def.id} dataKey={c.def.id} name={c.def.name.split(" (")[0]} stroke={COLORS[k]} fill={COLORS[k]} fillOpacity={0.08} type="linear" dot={false} />)}
-          <ReferenceLine y={i.qa} stroke="#0f172a" strokeDasharray="5 4" label={{ value: "qa", fontSize: 11, position: "insideTopRight" }} />
+          {combos.map((c, k) => <Area key={c.def.id} dataKey={c.def.id} name={c.def.name.split(" (")[0]} stroke={COLORS[k]} fill={COLORS[k]} fillOpacity={0.08} type="linear" dot={false} />)}
+          <ReferenceLine y={qa} stroke="#0f172a" strokeDasharray="5 4" label={{ value: "qa", fontSize: 11, position: "insideTopRight" }} />
         </AreaChart>
       </Frame>
 
@@ -72,8 +78,8 @@ export function Charts({ input: i, result: r }: { input: AbutmentInput; result: 
         </LineChart>
       </Frame>
 
-      <Frame title="Talón · momento y cortante" subtitle={`Combinación gobernante; x desde la cara del vástago (Lh = ${r.Lh.toFixed(2)} m)`}>
-        <ComposedChart data={r.heelDiagram.map((d) => ({ x: +d.x.toFixed(2), M: +d.M.toFixed(1), V: +d.V.toFixed(1) }))} margin={{ left: 0, right: 16, top: 10 }}>
+      <Frame title="Talón · momento y cortante" subtitle={`Combinación gobernante; x desde la cara del vástago (Lh = ${Lh.toFixed(2)} m)`}>
+        <ComposedChart data={heelDiagram.map((d) => ({ x: +d.x.toFixed(2), M: +d.M.toFixed(1), V: +d.V.toFixed(1) }))} margin={{ left: 0, right: 16, top: 10 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
           <XAxis dataKey="x" tick={axis} />
           <YAxis tick={axis} />
@@ -85,8 +91,8 @@ export function Charts({ input: i, result: r }: { input: AbutmentInput; result: 
         </ComposedChart>
       </Frame>
 
-      <Frame title="Puntera · momento y cortante" subtitle={i.Lt > 0 ? "Combinación gobernante; x desde la punta" : "Sin puntera"}>
-        <ComposedChart data={r.toeDiagram.map((d) => ({ x: +d.x.toFixed(2), M: +d.M.toFixed(1), V: +d.V.toFixed(1) }))} margin={{ left: 0, right: 16, top: 10 }}>
+      <Frame title="Puntera · momento y cortante" subtitle={Lt > 0 ? "Combinación gobernante; x desde la punta" : "Sin puntera"}>
+        <ComposedChart data={toeDiagram.map((d) => ({ x: +d.x.toFixed(2), M: +d.M.toFixed(1), V: +d.V.toFixed(1) }))} margin={{ left: 0, right: 16, top: 10 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
           <XAxis dataKey="x" tick={axis} />
           <YAxis tick={axis} />

@@ -51,13 +51,15 @@ test("El portal distingue estudiantes y empresas y protege el último cupo", asy
   const attempts=await Promise.all([add("persona1",admin),add("persona2",lead)]);
   assert.deepEqual(attempts.map(r=>r.code).sort(),[303,400]);
   const winner=attempts[0].code===303?"persona1":"persona2";
-  const employee=await login(winner);
+  let employee=await login(winner);
   assert.equal((await request("/permiso/"+tool,employee)).code,200);
   assert.equal((await request("/empresa",employee)).code,403);
   assert.equal((await request("/empresas",lead)).code,403);
   assert.equal((await request("/guardar-empresa",admin,{title:"Norte",manager:"jefe",company,seats:"1"})).code,400);
   assert.equal((await request("/asignar",admin,{name:"jefe",company:""})).code,400);
   assert.equal((await request("/guardar-empresa",admin,{title:"Norte",manager:winner,company,seats:"2"})).code,303);
+  assert.equal((await request("/permiso/"+tool,employee)).code,401);
+  employee=await login(winner);
   assert.equal((await request("/empresa",lead)).code,403);
   assert.equal((await request("/empresa",employee)).code,200);
   assert.equal((await request("/asignar",admin,{name:"jefe",company:""})).code,303);

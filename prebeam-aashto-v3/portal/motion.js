@@ -12,3 +12,37 @@ if (hero) {
   preference.addEventListener("change", update);
   update();
 }
+
+const shareUrl=document.getElementById("share-url");
+if(shareUrl){
+  shareUrl.value=new URL(shareUrl.value,location.origin).href;
+  document.getElementById("copy-link").addEventListener("click",async()=>{
+    const status=document.getElementById("copy-status");
+    try{
+      await navigator.clipboard.writeText(shareUrl.value);
+      status.textContent="Enlace copiado";
+    }catch{
+      shareUrl.focus();
+      shareUrl.select();
+      status.textContent="Copia el enlace seleccionado";
+    }
+  });
+}
+
+const sections=Array.from(document.querySelectorAll(".report-body > section"));
+if(sections.length){
+  const links=document.querySelectorAll(".report-nav a");
+  let active;
+  function highlightSection(){
+    const section=sections.findLast(s=>s.getBoundingClientRect().top<=100) || sections[0];
+    const link=links[sections.indexOf(section)];
+    if(active===link)return;
+    active?.removeAttribute("aria-current");
+    active=link;
+    link.setAttribute("aria-current","location");
+    const bar=link.parentElement;
+    bar.scrollLeft=link.offsetLeft-(bar.clientWidth-link.offsetWidth)/2;
+  }
+  highlightSection();
+  addEventListener("scroll",highlightSection,{passive:true});
+}

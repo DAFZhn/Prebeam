@@ -1,3 +1,5 @@
+import { ProjectError } from "./projects.mjs";
+import { library, detail, sharedPage } from "./project-views.mjs";
 
 import { readFile } from "node:fs/promises";
 
@@ -35,19 +37,59 @@ export async function handle(req,res){
   try {
     if(!cloud && !["localhost:"+port,"127.0.0.1:"+port].includes(host)) return send(403,"Host inválido");
     if(req.method==="POST" && req.headers.origin!==(cloud ? "https://" : "http://")+host) return send(403,"Origen inválido");
+    if(url.startsWith("/compartido/")){
+      res.setHeader("Referrer-Policy","no-referrer");
+      res.setHeader("X-Robots-Tag","noindex, nofollow, noarchive");
+      const match=url.match(/^\/compartido\/([a-f0-9]{64})(?:\/([a-f0-9-]{36}))?$/);
+      if(req.method!=="GET" || !match) return send(404,"Enlace no disponible");
+      const [,key,calculation]=match;
+      const data=await accounts.projects(null,"public",{token:key,calculation});
+      return send(200,await sharedPage(key,data,calculation));
+    }
     user=await accounts.identify(token);
+    if(url==="/api/proyectos"){
+      const json=(status,value)=>send(status,JSON.stringify(value),"application/json");
+      if(!user)return json(401,{error:"Inicia sesión de nuevo."});
+      if(req.method==="GET")return json(200,await accounts.projects(user.name,"list"));
+      if(req.method!=="POST" || req.headers["content-type"]!=="application/json")return json(415,{error:"Formato inválido."});
+      let body=req.body;
+      if(body==null){
+        const chunks=[];
+        let size=0;
+        for await(const chunk of req){
+          size+=chunk.length;
+          if(size>262144)return json(413,{error:"El cálculo supera 256 KB."});
+          chunks.push(chunk);
+        }
+        body=Buffer.concat(chunks);
+      }
+      if(Buffer.isBuffer(body))body=body.toString();
+      if(typeof body==="string"){
+        try{body=JSON.parse(body);}catch{return json(400,{error:"Formato inválido."});}
+      }
+      if(!body || Buffer.byteLength(JSON.stringify(body))>262144)return json(413,{error:"Tamaño de cálculo inválido."});
+      if(body.account!==user.name)return json(409,{error:"Cambió la sesión. Vuelve a abrir la herramienta."});
+      return json(201,await accounts.projects(user.name,"save",body));
+    }
     if(url==="/api/bridge-deck") {
       if(!user?.tools.includes("bridge-deck")) return send(403,JSON.stringify({error:"Acceso restringido."}),"application/json");
       if(cloud) return send(503,JSON.stringify({error:"El recálculo y la exportación de losa están disponibles en la edición Windows con Excel."}),"application/json");
       return await bridge(req,res);
     }
     if(req.method==="GET"){
+      if(url==="/report-plots.js")return send(200,await readFile(new URL("../dist/plots/plots.js",import.meta.url)),"application/javascript");
       if(url==="/portal-motion.js")return send(200,await readFile(new URL("motion.js",import.meta.url)),"application/javascript");
       if(url==="/tool-switch.css")return send(200,await readFile(new URL("switch.css",import.meta.url)),"text/css");
       if(url==="/prebeam.svg") return send(200,await readFile(new URL("prebeam.svg",import.meta.url)),"image/svg+xml");
       if(url==="/portal.css") return send(200,await readFile(new URL("portal.css",import.meta.url)),"text/css");
       if(url==="/")return send(200,home(user));
       if(url==="/acceso" || url==="/solicitar")return send(200,access(url==="/solicitar"));
+      if(url==="/proyectos" || url.startsWith("/proyectos/")){
+        if(!user)return redirect("/acceso");
+        const project=url.split("/")[2];
+        return send(200,project ? detail(user,await accounts.projects(user.name,"detail",{project})) :
+          library(user,await accounts.projects(user.name,"list")));
+      }
       if(url==="/admin")return user?.role==="admin"?send(200,await adminPage()):denied();
       if(url==="/empresas")return user?.role==="admin"?send(200,await companiesPage()):denied();
       if(url==="/empresa"){
@@ -62,9 +104,20 @@ export async function handle(req,res){
         if(!user.tools.includes(id))return denied();
         const signature = JSON.stringify([user.name, ...user.tools]);
         if(url.startsWith("/permiso/"))return send(200,signature,"application/json");
+        const [,,,project,calculation,version]=url.split("/");
+        let context={tool:id,account:user.name,company:!!user.companyId};
+        if(calculation){
+          const saved=await accounts.projects(user.name,"open",{project,calculation,version,tool:id});
+          context={...context,...saved,calculation};
+        }else if(project){
+          const found=await accounts.projects(user.name,"detail",{project});
+          if(!found.editable)throw new ProjectError();
+          context={...context,project,projectTitle:found.project.title};
+        }
+        const projectData='<script type="application/json" id="project-data">'+JSON.stringify(context).replaceAll("<","\\u003c")+"</script>";
         const html=await readFile(new URL("../dist/"+id+"/index.html",import.meta.url),"utf8");
         const guard='<script>async function checkAccess(){try{const response=await fetch("/permiso/'+id+'",{cache:"no-store"});if(!response.ok)location.replace("/");else if(await response.text()!=='+JSON.stringify(signature)+')location.reload()}catch{location.replace("/")}};addEventListener("pageshow",checkAccess);addEventListener("focus",checkAccess);setInterval(checkAccess,15000)</script>';
-        return send(200,html.replace('<html lang="es"','<html data-account="'+user.name+'" lang="es"').replace("</head>",'<link rel="icon" type="image/svg+xml" href="/prebeam.svg"><link rel="stylesheet" href="/tool-switch.css">'+guard+"</head>").replace("<body>","<body>"+toolBar(user,id)));
+        return send(200,html.replace('<html lang="es"','<html data-account="'+user.name+'" lang="es"').replace("</head>",'<link rel="icon" type="image/svg+xml" href="/prebeam.svg"><link rel="stylesheet" href="/tool-switch.css">'+guard+"</head>").replace("<body>",()=>"<body>"+projectData+toolBar(user,id)));
       }
       return send(404,"Página desconocida");
     }
@@ -75,6 +128,16 @@ export async function handle(req,res){
     else for await(const chunk of req){body+=chunk;if(body.length>8192)return send(413,"Formulario demasiado grande");}
     if(body.length>8192)return send(413,"Formulario demasiado grande");
     const data=new URLSearchParams(body);
+    if(url==="/proyectos" || url.startsWith("/proyectos/")){
+      if(!user)return denied();
+      const project=url.split("/")[2];
+      const action=data.get("link")==="create"?"enableLink":data.get("link")==="remove"?"disableLink":"share";
+      const result=await accounts.projects(user.name,project?action:"create",{
+        project,projectTitle:data.get("projectTitle"),scope:data.get("scope"),
+        member:data.get("member"),permission:data.get("permission")
+      });
+      return redirect("/proyectos/"+result.id+(project?"#compartir":""));
+    }
     const name=accounts.normalize(data.get("name")), pass=data.get("password") || "";
     const tools=[...new Set(data.getAll("tool").filter(id=>ids.has(id)))];
     const limit=cloud ? accounts.limited : limited;
@@ -88,10 +151,15 @@ export async function handle(req,res){
     }
     if(url==="/solicitar"){
       if(await limit("registro:"+client,12))return send(429,access(true,"Intenta más tarde."));
-      try{await accounts.create(name,pass,false,[]);}catch(e){return send(400,access(true,(e.code ? "No se pudo completar la operación." : e.message)));}
-      return send(201,access(false,"Solicitud recibida. Tu administrador podrá activar el acceso."));
+      try{await accounts.create(name,pass,false,[]);}catch(e){
+        if(e.code!=="USER_EXISTS")return send(400,access(true,(e.code ? "No se pudo completar la operación." : e.message)));
+      }
+      return send(201,access(false,"Solicitud recibida. Consulta con el administrador para confirmar el acceso a tu cuenta."));
     }
     if(url==="/cuenta" && user){
+      const accountLimited=await limit("password:"+user.name,10);
+      const clientLimited=await limit("password-ip:"+client,30);
+      if(accountLimited || clientLimited)return send(429,account(user,"Demasiados intentos. Intenta en diez minutos."));
       try{await accounts.changePassword(user,data.get("old") || "",pass);}catch(e){return send(400,account(user,(e.code ? "No se pudo completar la operación." : e.message)));}
       res.setHeader("Set-Cookie",cookie("",0));return send(200,access(false,"Contraseña actualizada. Inicia sesión de nuevo."));
     }
@@ -132,5 +200,12 @@ export async function handle(req,res){
       return redirect("/admin");
     }
     return send(404,"Página desconocida");
-  } catch(error){console.error(error.message);if(!res.headersSent)send(500,"No se pudo completar la operación.");else res.end();}
+  } catch(error){
+    if(error instanceof ProjectError){
+      if(url.startsWith("/compartido/"))return send(404,page(null,"Enlace no disponible",
+        '<section class="panel narrow"><h1>Enlace no disponible</h1><p>Revisa el enlace o solicita uno nuevo a quien compartió el proyecto.</p></section>'));
+      if(url==="/api/proyectos")return send(error.status,JSON.stringify({error:error.message}),"application/json");
+      return send(error.status,page(user,"Proyectos",'<p class="notice">'+error.message+'</p><a href="/proyectos">Volver a proyectos</a>'));
+    }
+    console.error(error.message);if(!res.headersSent)send(500,"No se pudo completar la operación.");else res.end();}
 }

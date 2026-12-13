@@ -1,3 +1,4 @@
+import { aashtoPlotData } from "./plotData";
 import Frame from "../../components/ChartFrame";
 import { useMemo } from "react";
 import { Area, CartesianGrid, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -7,27 +8,20 @@ import { f2 } from "./format";
 const axis = { fontSize: 10, fill: "#68705f", fontFamily: "IBM Plex Mono" };
 const tip = (v: unknown) => (typeof v === "number" ? f2(v) : String(v));
 export default function AashtoCharts({ res }: { res: AashtoResult }) {
-  const inp = res.inp, half = inp.L / 2;
-  const data = useMemo(() => res.dense.map((r) => ({
-    x: Math.round(r.x * 1000) / 1000,
-    Mu: r.Mu, phiMn: r.phiMn, Mmin: r.Mmin, MsI: r.MsI,
-    dc1: r.MDC1, dc2: r.MDC2, dc3: r.MDC3, dw: r.MDW, ll: r.MLL,
-    Vu: r.shear.Vu, phiVn: r.shear.phiVn, phiVnMax: r.shear.phiVnMax, Vc: inp.phiV * r.shear.Vc,
-    sReal: r.shear.sReal > 0 ? r.shear.sReal : null, sMax: r.shear.sMax, sTheo: r.shear.sTheo > 0 ? Math.min(r.shear.sTheo, 60) : null,
-    relTop: r.stress.relTop, relBot: r.stress.relBot, topPerm: r.stress.topPerm, topTot: r.stress.topTot, botIII: r.stress.botIII, deckTot: r.stress.deckTot,
-    dcM: r.dcM, dcV: r.shear.dc, dcS: r.stress.dc, dcL: isFinite(r.shear.longDc) ? Math.min(r.shear.longDc, 2) : 2, dcMin: r.dcMin,
-    theta: r.shear.theta, beta: r.shear.beta,
-  })), [res, inp.phiV]);
+  const plots=useMemo(()=>aashtoPlotData(res),[res]);
+  return <AashtoPlots {...plots}/>;
+}
+export function AashtoPlots({data,half,xCrit,limits}:ReturnType<typeof aashtoPlotData>){
   const ticks = useMemo(() => { const step = half <= 20 ? 2 : half <= 40 ? 5 : 10, t: number[] = []; for (let v = 0; v <= half + 1e-6; v += step) t.push(v); if (Math.abs(t[t.length - 1] - half) > 1e-6) t.push(half); return t; }, [half]);
   const xAxis = <XAxis dataKey="x" type="number" domain={[0, half]} ticks={ticks} tickFormatter={(v) => (Number.isInteger(v) ? String(v) : v.toFixed(1))} tick={axis} label={{ value: "Distancia desde el eje del apoyo (ft)", position: "insideBottom", offset: -4, style: { ...axis, fontWeight: 600 } }} height={44} />;
   const common = { data, margin: { top: 10, right: 16, left: 4, bottom: 4 } };
   const tooltip = <Tooltip formatter={tip} labelFormatter={(l) => `x = ${Number(l).toFixed(2)} ft`} contentStyle={{ borderRadius: 8, border: "1px solid #111310", background: "#fffffc", fontSize: 11, boxShadow: "4px 4px 0 #c7f36b" }} />;
-  const crit = res.xCrit > 0 && res.xCrit < half && <ReferenceLine x={res.xCrit} stroke="#d3a509" strokeDasharray="4 3" label={{ value: "dv", position: "top", fill: "#765b08", fontSize: 9 }} />;
+  const crit = xCrit > 0 && xCrit < half && <ReferenceLine x={xCrit} stroke="#d3a509" strokeDasharray="4 3" label={{ value: "dv", position: "top", fill: "#765b08", fontSize: 9 }} />;
   const grid = <CartesianGrid stroke="#dfe2d7" strokeDasharray="3 3" />;
   const legend = <Legend verticalAlign="top" height={30} wrapperStyle={{ fontSize: 11 }} />;
   const lim = (y: number, label: string, color: string) => <ReferenceLine y={y} stroke={color} strokeDasharray="5 4" label={{ value: label, position: "insideTopRight", fill: color, fontSize: 9 }} />;
   const yl = (value: string) => ({ value, angle: -90, position: "insideLeft" as const, style: axis });
-  const L = res.limits;
+  const L = limits;
   const ratioMax = Math.max(1.05, ...data.map((d) => Math.max(d.dcM, d.dcV, d.dcS, d.dcL)));
 
   return <div className="grid gap-4 xl:grid-cols-2">

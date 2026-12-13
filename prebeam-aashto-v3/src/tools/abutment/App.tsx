@@ -55,7 +55,7 @@ export default function App() {
   const mOk = result ? [result.stem, result.heel, ...(input.Lt > 0 ? [result.toe] : [])].every((s) => s.flexOk && s.shearOk && s.crackOk) : false;
 
   return (
-    <ToolFrame nav={result ? TABS : SUMMARY_NAV}
+    <ToolFrame calculation={history.state} nav={result ? TABS : SUMMARY_NAV}
       aside={<InputScreen input={input} set={set} />}
       actions={<ToolActions history={history} onExample={()=>history.replace({...DEFAULT_INPUT})}
           onReset={()=>history.replace(Object.fromEntries(Object.entries(DEFAULT_INPUT).map(([k,v])=>[k,typeof v==="number"?0:typeof v==="boolean"?false:k==="method"?v:""])) as unknown as AbutmentInput)}
