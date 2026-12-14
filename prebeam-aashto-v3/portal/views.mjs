@@ -22,8 +22,8 @@ function navLink(url,label){
     : esc(label);
   return '<a href="'+url+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+navigationIcons[url]+'"/></svg>'+text+'</a>';
 }
-export function page(user,title,body) {
- const links=[navLink("/","Catálogo")];
+export function page(user,title,body,{isHome=false}={}) {
+ const links=isHome && !user ? [] : [navLink("/","Catálogo")];
  if(user?.role==="admin")links.push(navLink("/admin","Administración"));
  else if(user?.leadsCompany)links.push(navLink("/empresa","Mi empresa"));
  if(user)links.push(navLink("/proyectos","Proyectos"),navLink("/cuenta",user.name),form("/salir",button("Salir")));
@@ -38,7 +38,7 @@ export function home(user) {
    if (!link) return '<article class="tool-card">' + content + '<span class="muted">Acceso sin asignar</span></article>';
    return '<a class="tool-card" href="' + link + '" aria-label="' + (allowed ? tool.title : "Ingresar para usar " + tool.title) + '">' + content + '</a>';
  }).join("");
- return page(user,"Catálogo",'<section class="hero"><small>Cálculo estructural</small><h1>PRE<span class="brand-accent">BEAM</span></h1><h2>Catálogo de herramientas</h2><p>Análisis y diseño de vigas pretensadas y elementos de puente.</p>'+bridgeDrawing+'</section><section class="cards">'+cards+'</section>');
+ return page(user,"Catálogo",'<section class="hero"><small>Cálculo estructural</small><h1>PRE<span class="brand-accent">BEAM</span></h1><h2>Catálogo de herramientas</h2><p>Análisis y diseño de vigas pretensadas y elementos de puente.</p>'+bridgeDrawing+'</section><section class="cards">'+cards+'</section>',{isHome:true});
 }
 export function access(register=false,message="") {
  return page(null,register?"Solicitar acceso":"Iniciar sesión",'<section class="panel narrow"><small>Acceso a PreBeam</small><h1>'+(register?"Solicitar acceso":"Iniciar sesión")+'</h1>'+notice(message)+(register?'<p>El administrador revisará tu cuenta y asignará las herramientas.</p>':'')+form(register?"/solicitar":"/acceso",username+password(register)+button(register?"Enviar solicitud":"Ingresar"))+'<a href="'+(register?"/acceso":"/solicitar")+'">'+(register?"Volver al inicio de sesión":"Solicitar una cuenta")+'</a></section>');

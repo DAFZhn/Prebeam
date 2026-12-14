@@ -22,3 +22,5 @@ Validación local. Compilación, TypeScript y tres pruebas del portal correctas.
 CA-05 usa el estado de activación y la vigencia para distinguir cuentas activas, vencidas e inactivas. La vista de equipo solo muestra el estado del integrante, sin exponer fechas ni ampliar permisos.
 
 Segunda revisión completada en local. CA-05 a CA-07 comprobados con datos ficticios en Edge a 320, 768 y 1440 px. Las cuatro pruebas del portal, compilación y tipos pasaron.
+
+CA-08. En la portada sin sesión, la navegación muestra solo Ingresar. Catálogo sigue disponible con sesión y en las otras páginas públicas.

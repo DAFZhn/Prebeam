@@ -1,4 +1,6 @@
-# PreBeam 3.5.0
+# PreBeam 3.5.1
+
+La portada sin sesión muestra únicamente **Ingresar** en la barra de navegación. **Catálogo** sigue disponible en las demás páginas y al iniciar sesión.
 
 PreBeam reúne seis herramientas de cálculo estructural. La [papelera](specs/cambios/papelera.md) permite restaurar proyectos y cálculos con su historial durante siete días. Las papeleras personales y de empresa se vacían por separado. Esta versión también mejora la [navegación y la presentación](specs/cambios/ajuste-visual.md) de las seis herramientas.
 
