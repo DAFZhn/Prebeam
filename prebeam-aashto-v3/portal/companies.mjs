@@ -27,8 +27,8 @@ export function companyService(transaction, hash, checkPassword) {
     team: (actor) => transaction(async db => {
       const group = await db.one("SELECT * FROM companies WHERE manager=?", [actor]);
       if (!group) return null;
-      const members = await db.all("SELECT name,active FROM users WHERE company_id=? ORDER BY name", [group.id]);
-      return { group, members };
+      const members = await db.all("SELECT name,active,valid_until FROM users WHERE company_id=? ORDER BY name", [group.id]);
+      return { group, members:members.map(({name,active,valid_until})=>({name,active,validUntil:valid_until})) };
     }, false),
     save: (id,title,seats,manager) => transaction(async db => {
       title = title.trim();

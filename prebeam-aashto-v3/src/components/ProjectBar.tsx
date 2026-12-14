@@ -56,11 +56,11 @@ export default function ProjectBar({state}:{state:object}) {
     }catch(error){setMessage((error as Error).message);}
     finally{setBusy(false);}
   }
-  return <div className="no-print border-b border-[#c0c6b7] bg-[#fffffc]">
+  return <div className="project-strip no-print border-b border-[#c0c6b7] bg-[#fffffc]">
     <div className="mx-auto flex max-w-[1800px] flex-wrap items-center gap-3 px-4 py-3 text-sm">
       <a className="flex items-center gap-2 font-bold" href="/proyectos"><FolderOpen size={17}/>Proyectos</a>
-      {saved.project && <a className="break-all underline underline-offset-4" href={"/proyectos/"+saved.project}>
-        {saved.projectTitle}{saved.title && " / "+saved.title+" · v"+saved.version}{saved.editable===false && " · Solo lectura"}</a>}
+      {saved.project && <a className="project-trail" href={"/proyectos/"+saved.project}>
+        <span>{saved.projectTitle}</span>{saved.title && <><span>{saved.title}</span><b>v{saved.version}</b></>}{saved.editable===false && <b>Solo lectura</b>}</a>}
       <span role="status" className="text-sm">{message}</span>
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {canUpdate && <button type="button" disabled={busy} onClick={()=>persist()}

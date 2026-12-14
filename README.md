@@ -1,12 +1,12 @@
-# PreBeam 3.4.0
+# PreBeam 3.5.0
 
-PreBeam reúne seis herramientas de cálculo estructural. Esta versión añade proyectos personales y de empresa, historial de versiones, guardado de copias y enlaces de consulta con gráficas. [Ver especificación](specs/cambios/proyectos.md).
+PreBeam reúne seis herramientas de cálculo estructural. La [papelera](specs/cambios/papelera.md) permite restaurar proyectos y cálculos con su historial durante siete días. Las papeleras personales y de empresa se vacían por separado. Esta versión también mejora la [navegación y la presentación](specs/cambios/ajuste-visual.md) de las seis herramientas.
 
 Abre **PreBeam.code-workspace** en VS Code. Consulta la [guía de desarrollo local](prebeam-aashto-v3/VS-CODE.md).
 
 ## Producción
 
-[PreBeam en Vercel](https://prebeam.vercel.app/) usa Neon PostgreSQL para cuentas, permisos, sesiones y proyectos. El despliegue con la CLI de Vercel se ejecuta desde `prebeam-aashto-v3`. Configura DATABASE_URL y PREBEAM_ADMIN_HASH en producción. El recálculo de losa y la exportación de su libro requieren la edición Windows con Excel.
+[PreBeam en Vercel](https://prebeam.vercel.app/) usa Neon PostgreSQL para cuentas, permisos, sesiones y proyectos. El despliegue con la CLI de Vercel se ejecuta desde `prebeam-aashto-v3`. Configura DATABASE_URL, PREBEAM_ADMIN_HASH y CRON_SECRET en producción. La limpieza diaria de elementos vencidos está programada a las 08:00 UTC. El recálculo de losa y la exportación de su libro requieren la edición Windows con Excel.
 
 ## Portal local
 

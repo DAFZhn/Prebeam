@@ -16,6 +16,11 @@ export default function App() {
   const Tool = tool.Component;
   useEffect(() => {
     try { localStorage.setItem(TOOL_KEY, tool.id); } catch { /* storage no disponible */ }
+    const active=document.querySelector<HTMLElement>('.tool-switch [aria-current="page"]');
+    if(active && active.parentElement){
+      const bar=active.parentElement;
+      bar.scrollLeft=active.offsetLeft-(bar.clientWidth-active.offsetWidth)/2;
+    }
     document.title = `PreBeam · ${tool.title}`;
   }, [tool]);
   useEffect(() => {
@@ -38,11 +43,10 @@ export default function App() {
         <div className="flex items-center justify-between gap-2 border-b border-white/20 pb-4">
           <div className="flex items-center gap-3"><Logo />
             <div><div className="text-sm font-black tracking-[-.03em]">PREBEAM<sup className="ml-1 text-[8px]">®</sup></div>
-              <div className="font-mono text-[8px] uppercase tracking-[.18em] text-white/55">Structural engineering tools</div></div>
+              <div className="hidden min-[440px]:block font-mono text-[8px] uppercase tracking-[.18em] text-white/55">Structural engineering tools</div></div>
           </div>
-          <div className="flex items-center justify-end gap-2 sm:gap-5 font-mono text-[9px] uppercase tracking-[.12em] text-white/65">
+          <div className="tool-meta flex items-center justify-end gap-2 sm:gap-5 font-mono text-[9px] uppercase tracking-[.12em] text-white/65">
             <span className="hidden sm:inline">{(tool.id==="aashto-elastomeric-bearing" || tool.id==="bridge-abutment")?"AASHTO LRFD":"ACI 318"}</span><span className="hidden md:inline">{tool.id==="bridge-abutment"?"kN · m · MPa":"Kip · Ft · In"}</span>
-            <span className="hidden xl:flex items-center gap-2 text-[#c7f36b]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#c7f36b]" />Motor activo</span>
             <a className="catalog-return" href="/"><span aria-hidden="true">←</span> Volver al catálogo</a>
           </div>
         </div>

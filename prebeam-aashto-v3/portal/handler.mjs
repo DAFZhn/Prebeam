@@ -1,5 +1,5 @@
 import { ProjectError } from "./projects.mjs";
-import { library, detail, sharedPage } from "./project-views.mjs";
+import { library, detail, sharedPage, trashPage } from "./project-views.mjs";
 
 import { readFile } from "node:fs/promises";
 
@@ -37,6 +37,11 @@ export async function handle(req,res){
   try {
     if(!cloud && !["localhost:"+port,"127.0.0.1:"+port].includes(host)) return send(403,"Host inválido");
     if(req.method==="POST" && req.headers.origin!==(cloud ? "https://" : "http://")+host) return send(403,"Origen inválido");
+    if(cloud && url==="/mantenimiento/papelera" && req.method==="GET"){
+      if(!process.env.CRON_SECRET || req.headers.authorization!=="Bearer "+process.env.CRON_SECRET)return send(401,"");
+      if(!limited("trash-cleanup",1))await accounts.projects(null,"cleanup");
+      return send(204,"");
+    }
     if(url.startsWith("/compartido/")){
       res.setHeader("Referrer-Policy","no-referrer");
       res.setHeader("X-Robots-Tag","noindex, nofollow, noarchive");
@@ -86,6 +91,7 @@ export async function handle(req,res){
       if(url==="/acceso" || url==="/solicitar")return send(200,access(url==="/solicitar"));
       if(url==="/proyectos" || url.startsWith("/proyectos/")){
         if(!user)return redirect("/acceso");
+        if(url==="/proyectos/papelera")return send(200,trashPage(user,await accounts.projects(user.name,"bin")));
         const project=url.split("/")[2];
         return send(200,project ? detail(user,await accounts.projects(user.name,"detail",{project})) :
           library(user,await accounts.projects(user.name,"list")));
@@ -131,6 +137,19 @@ export async function handle(req,res){
     if(url==="/proyectos" || url.startsWith("/proyectos/")){
       if(!user)return denied();
       const project=url.split("/")[2];
+      if(project==="papelera"){
+        const operation=data.get("operation");
+        if(!["discard","restore","empty"].includes(operation)||data.get("confirm")!=="yes" ||
+           (operation==="empty" && data.get("permanent")!=="yes"))
+          throw new ProjectError("Confirma la operación antes de continuar.",400);
+        const result=await accounts.projects(user.name,operation,{
+          project:data.get("project"),kind:data.get("kind"),calculation:data.get("calculation"),
+          scope:data.get("scope"),event:data.get("event"),stamp:data.get("stamp")
+        });
+        if(operation==="restore")return redirect("/proyectos/"+result.id+"#restaurado");
+        if(operation==="discard" && data.get("kind")==="calculation")return redirect("/proyectos/"+result.id+"#eliminado");
+        return redirect(operation==="empty"?"/proyectos/papelera#vacia":"/proyectos#eliminado");
+      }
       const action=data.get("link")==="create"?"enableLink":data.get("link")==="remove"?"disableLink":"share";
       const result=await accounts.projects(user.name,project?action:"create",{
         project,projectTitle:data.get("projectTitle"),scope:data.get("scope"),

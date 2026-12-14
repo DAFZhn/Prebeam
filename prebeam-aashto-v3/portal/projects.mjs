@@ -2,6 +2,8 @@ import { randomUUID, randomBytes } from "node:crypto";
 import { catalog } from "./catalog.mjs";
 import { permitted } from "./term.mjs";
 
+import {trashSchema, liveProject, liveCalculation, purgeExpired, binGroups, discard} from "./trash.mjs";
+
 export const schema = [
   `CREATE TABLE IF NOT EXISTS projects (
     id TEXT PRIMARY KEY, title TEXT NOT NULL, owner TEXT REFERENCES users(name) ON DELETE CASCADE,
@@ -18,7 +20,8 @@ export const schema = [
   `CREATE TABLE IF NOT EXISTS revisions (
     calculation TEXT REFERENCES calculations(id) ON DELETE CASCADE, version INTEGER NOT NULL,
     author TEXT NOT NULL, stamp BIGINT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(calculation,version))`,
-  "CREATE INDEX IF NOT EXISTS calculations_project ON calculations(project)"
+  "CREATE INDEX IF NOT EXISTS calculations_project ON calculations(project)",
+  ...trashSchema
 ];
 
 export class ProjectError extends Error {
@@ -33,18 +36,20 @@ function title(value) {
   return value.trim();
 }
 
-export function projectService(transaction) {
+export function projectService(transaction, clock=Date.now) {
   return async function projects(actor, action, input={}) {
     return transaction(async db=>{
+      const now=clock();
+      if(action==="cleanup")return purgeExpired(db,now);
       if(action==="public"){
         if(!/^[a-f0-9]{64}$/.test(input.token)) throw new ProjectError();
         const p=await db.one(`SELECT p.id,p.title FROM projects p JOIN project_links l ON l.project=p.id
-          WHERE l.token=?`,[input.token]);
+          WHERE l.token=? AND ${liveProject}`,[input.token]);
         if(!p) throw new ProjectError();
         const calc=input.calculation;
         const rows=await db.all(`SELECT x.id,x.title,x.tool,r.version,r.stamp${calc?",r.payload":""}
           FROM calculations x JOIN revisions r ON r.calculation=x.id
-          WHERE x.project=? ${calc?"AND x.id=?":""}
+          WHERE x.project=? AND ${liveCalculation} AND NOT EXISTS (SELECT 1 FROM project_trash t WHERE t.item=x.project) ${calc?"AND x.id=?":""}
           AND r.version=(SELECT MAX(version) FROM revisions WHERE calculation=x.id)
           ORDER BY r.stamp DESC`,calc?[p.id,calc]:[p.id]);
         if(calc && !rows.length) throw new ProjectError();
@@ -55,15 +60,36 @@ export function projectService(transaction) {
       const tools=user.role==="admin" ? catalog.map(t=>t.id) :
         typeof user.tools==="string" ? JSON.parse(user.tools) : user.tools;
       const company=user.company_id || "";
+      if(["bin","restore","empty"].includes(action)){
+        await purgeExpired(db,now);
+        const groups=await binGroups(db,actor,company,tools);
+        if(action==="bin")return groups;
+        const group=groups.find(g=>g.scope===input.scope);
+        if(!group)throw new ProjectError();
+        if(action==="restore"){
+          const row=group.rows.find(e=>e.event===input.event);
+          if(!row)throw new ProjectError("El elemento ya no está en la papelera.",404);
+          if(row.calculation && row.parent_item)throw new ProjectError("Restaura primero el proyecto.",409);
+          await db.run("DELETE FROM project_trash WHERE event=? AND item=?",[row.event,row.item]);
+          return {id:row.project};
+        }
+        if(!group.rows.length || input.stamp!==group.stamp)
+          throw new ProjectError("Cambió el contenido de la papelera. Revísalo antes de vaciarla.",409);
+        for(const row of group.rows){
+          if(row.parent_item && row.calculation)continue;
+          await db.run(row.calculation?"DELETE FROM calculations WHERE id=?":"DELETE FROM projects WHERE id=?",[row.item]);
+        }
+        return {};
+      }
       const access=`SELECT p.*, a.permission, c.title AS organization
         FROM projects p LEFT JOIN project_access a ON a.project=p.id AND a.member=?
         LEFT JOIN companies c ON c.id=p.company
-        WHERE (p.owner=? OR p.company=? OR a.permission IN ('read','edit'))`;
+        WHERE ${liveProject} AND (p.owner=? OR p.company=? OR a.permission IN ('read','edit'))`;
       const args=[actor,actor,company];
       if(action==="list") {
         const rows=await db.all(access+" ORDER BY p.created DESC",args);
         const updates=await db.all(`SELECT x.project,x.tool,r.author,r.stamp FROM calculations x
-          JOIN revisions r ON r.calculation=x.id WHERE x.project IN (SELECT id FROM projects
+          JOIN revisions r ON r.calculation=x.id WHERE ${liveCalculation} AND x.project IN (SELECT id FROM projects
           WHERE owner=? OR company=? OR id IN (SELECT project FROM project_access WHERE member=?))
           AND r.version=(SELECT MAX(version) FROM revisions WHERE calculation=x.id) ORDER BY r.stamp DESC`,[actor,company,actor]);
         return rows.map(p=>{
@@ -86,6 +112,15 @@ export function projectService(transaction) {
       const editable=owner || !!project.company || project.permission==="edit";
       const canLink=owner || !!(project.company && await db.one(
         "SELECT id FROM companies WHERE id=? AND manager=?",[project.company,actor]));
+      if(action==="discard"){
+        if(!canLink)throw new ProjectError();
+        if(input.kind==="calculation"){
+          const record=await db.one(`SELECT tool FROM calculations x WHERE x.id=? AND x.project=? AND ${liveCalculation}`,[input.calculation||"",id]);
+          if(!record || !tools.includes(record.tool))throw new ProjectError();
+        }else if(input.kind!=="project" || input.calculation)throw new ProjectError();
+        await discard(db,id,input.calculation,actor,now);
+        return {id};
+      }
       if(action==="enableLink" || action==="disableLink"){
         if(!canLink) throw new ProjectError();
         if(action==="enableLink"){
@@ -110,7 +145,7 @@ export function projectService(transaction) {
       }
       if(action==="detail") {
         const history=await db.all(`SELECT x.id,x.title,x.tool,r.version,r.stamp,r.author FROM calculations x
-          JOIN revisions r ON r.calculation=x.id WHERE x.project=? ORDER BY r.stamp DESC,r.version DESC`,[id]);
+          JOIN revisions r ON r.calculation=x.id WHERE x.project=? AND ${liveCalculation} ORDER BY r.stamp DESC,r.version DESC`,[id]);
         const members=owner ? await db.all("SELECT member,permission FROM project_access WHERE project=? ORDER BY member",[id]) : [];
         const link=canLink ? await db.one("SELECT token FROM project_links WHERE project=?",[id]) : null;
         return {project,editable,members,canLink,token:link?.token,history:history.filter(x=>tools.includes(x.tool))};
@@ -118,7 +153,7 @@ export function projectService(transaction) {
       if(!tools.includes(input.tool)) throw new ProjectError();
       let calc=input.calculation;
       if(calc) {
-        const record=await db.one("SELECT * FROM calculations WHERE id=? AND project=? AND tool=?",[calc,id,input.tool]);
+        const record=await db.one(`SELECT * FROM calculations x WHERE id=? AND project=? AND tool=? AND ${liveCalculation}`,[calc,id,input.tool]);
         if(!record) throw new ProjectError();
         if(action==="open") {
           const rev=await db.one("SELECT * FROM revisions WHERE calculation=? AND version=?",[calc,Number(input.version)]);

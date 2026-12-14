@@ -5,7 +5,7 @@ import postgres from "postgres";
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypto";
 import { catalog } from "./catalog.mjs";
 
-const tableNames = statement => statement.replace(/\b(users|companies|sessions|projects|project_links|project_access|calculations|revisions|calculations_project)\b/g,"prebeam_$1");
+const tableNames = statement => statement.replace(/\b(users|companies|sessions|projects|project_trash|trash_expiry|trash_project|project_links|project_access|calculations|revisions|calculations_project)\b/g,"prebeam_$1");
 const url = process.env.DATABASE_URL;
 
 const sql = url ? postgres(url, {ssl:"require",max:2,prepare:false,idle_timeout:20}) : null;

@@ -1,3 +1,8 @@
+const currentPath=location.pathname.split("/")[1];
+const sectionPath=({empresas:"admin",solicitar:"acceso"})[currentPath] || currentPath;
+for(const link of document.querySelectorAll(".portal-header nav a")){
+  if(link.pathname==="/"+sectionPath)link.setAttribute("aria-current","page");
+}
 
 const hero = document.querySelector(".hero");
 if (hero) {
@@ -41,8 +46,17 @@ if(sections.length){
     active=link;
     link.setAttribute("aria-current","location");
     const bar=link.parentElement;
-    bar.scrollLeft=link.offsetLeft-(bar.clientWidth-link.offsetWidth)/2;
+    if(!bar.contains(document.activeElement))bar.scrollLeft=link.offsetLeft-(bar.clientWidth-link.offsetWidth)/2;
   }
   highlightSection();
   addEventListener("scroll",highlightSection,{passive:true});
+}
+
+for(const trigger of document.querySelectorAll("[data-confirm-dialog]")){
+  const dialog=document.getElementById(trigger.dataset.confirmDialog);
+  trigger.addEventListener("click",()=>{
+    dialog.querySelector("form").reset();
+    dialog.showModal();
+  });
+  dialog.querySelector("[data-cancel]").addEventListener("click",()=>dialog.close());
 }

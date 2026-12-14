@@ -145,8 +145,8 @@ select.field-control { appearance: auto; padding: 9px 10px; font-size: 12px; }
 .recharts-tooltip-wrapper { outline: none; }
 
 @media (max-width: 1023px) {
-  .app-hero::after { width: 30vw; right: -18vw; opacity: .7; }
-  .hero-word { font-size: clamp(48px, 13vw, 92px); }
+  .app-hero::after { width: 16%; right: 0; transform: none; clip-path: polygon(90% 0,100% 0,100% 100%,0 100%); }
+  .hero-word { max-width: 86%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -208,3 +208,54 @@ select.field-control { appearance: auto; padding: 9px 10px; font-size: 12px; }
 .catalog-return {display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.55rem .95rem;background:#111310;color:#fff;border:2px solid #c7f36b;border-radius:7px;font:800 12px/1.2 var(--font-sans);letter-spacing:.02em;text-transform:uppercase;text-decoration:none;text-align:center;box-shadow:0 0 0 1px #111310}
 .catalog-return:hover,.catalog-return:focus-visible {background:#fff;color:#111310;outline:2px solid #111310;outline-offset:2px}
 @media(max-width:420px){.catalog-return{padding:.45rem .55rem;font-size:10px}.app-hero header{gap:4px}}
+
+/* Controles de proyecto y lectura de resultados en las seis herramientas */
+:root{--pb-focus:#405719;--pb-soft:#edf3df;--pb-border:#c0c6b7;--pb-secondary:#485567;--pb-surface:#fffffc;--pb-hover:#d7ff82}
+@media screen{
+  html,body{overflow-x:clip}
+  .project-strip{font-family:var(--font-sans)}
+  .project-strip a:hover{color:var(--pb-focus);text-decoration:underline;text-underline-offset:4px}
+  .project-strip [role=status]:empty{display:none}
+  .project-strip [role=status]{color:var(--pb-secondary)}
+  .project-trail{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--pb-secondary);min-width:0}
+  .project-trail span{overflow-wrap:anywhere;min-width:0}
+  .project-trail span::before{content:"/";margin-right:10px;color:var(--pb-secondary)}
+  .project-trail b{font:600 12px var(--font-mono);color:var(--pb-focus);background:var(--pb-soft);border-radius:5px;padding:2px 6px}
+  .project-strip>div button{min-height:38px;font-size:13px;font-weight:700;border-radius:8px}
+  .project-strip>div button:first-child{box-shadow:2px 2px 0 var(--ink)}
+  .project-strip>div button:first-child:hover{background:var(--pb-hover)}
+  .project-strip dialog{color:var(--ink);background:var(--pb-surface);border-color:var(--ink)}
+  .project-strip dialog input,.project-strip dialog select{border-radius:8px}
+  .card,.field-control,.btn{font-variant-numeric:tabular-nums}
+  .field-control:not(:disabled):hover{border-color:var(--pb-focus)}
+  .field-label{color:var(--pb-secondary);font-size:11px}
+  .card table{font-variant-numeric:tabular-nums}
+  .card tbody tr:hover{background-color:var(--pb-soft)}
+  :is(button,a,input,select,summary,textarea):focus-visible{outline:2px solid var(--pb-focus);outline-offset:3px}
+  :is(.app-hero,.tool-switch,header) :is(button,a,input,select):focus-visible{outline-color:var(--acid)}
+  .tool-switch a{font-family:var(--font-sans);font-weight:700}
+  .tool-switch{position:relative;scrollbar-width:thin;scrollbar-color:var(--acid) var(--ink)}
+}
+@media screen and (max-width:640px){
+  .project-strip>div{gap:10px;padding:12px 14px}
+  .project-trail{order:2;width:100%;gap:6px;font-size:13px}
+  .project-strip [role=status]{order:3;width:100%}
+  .project-strip>div button{padding-inline:9px;font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .project-strip button{transition:background-color .15s ease,box-shadow .15s ease}
+}
+
+@media screen{
+  .app-hero .hero-enter-delay p:last-child{color:var(--pb-border);font-size:13px}
+  .app-hero .tool-meta{background:var(--ink);color:var(--pb-surface);border-radius:8px}
+  .tool-switch a[aria-current]{color:var(--ink)}
+}
+@media screen and (min-width:640px){.tool-meta{padding-left:16px}}
+@media screen and (min-width:1024px){.hero-word{max-width:min(100%,52vw)}}
+@media screen and (max-width:640px){
+  .project-trail span:first-child::before{content:none}
+  .app-hero .catalog-return{white-space:nowrap;font-size:10px;padding-inline:8px}
+  .app-hero .hero-enter-delay p:last-child{font-size:12px}
+  .hero-word h1{font-size:min(12vw,60px)}
+}

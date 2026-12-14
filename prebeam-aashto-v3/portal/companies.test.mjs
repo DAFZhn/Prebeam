@@ -41,6 +41,8 @@ test("El portal distingue estudiantes y empresas y protege el último cupo", asy
   const team=await request("/empresa",lead);
   assert.equal(team.code,200);
   assert.match(team.body,/Norte/);
+  assert.match(team.body,/aria-label="Cupos ocupados"/);
+  assert.match(team.body,/Administrador interno/);
   assert.doesNotMatch(team.body,/jefa/);
   const company=team.body.match(/name="company" value="([^"]+)"/)[1];
   const groups=await (await import("./accounts.mjs")).companies.groups();
@@ -90,3 +92,20 @@ test("El portal distingue estudiantes y empresas y protege el último cupo", asy
   assert.equal((await request("/empresa",await login("jefa"))).code,200);
 });
 
+
+test("El equipo identifica cuentas vencidas e inactivas sin mostrar fechas",async()=>{
+  const {teamPage}=await import("./views.mjs");
+  const {companyService}=await import("./companies.mjs");
+  const team=companyService(fn=>fn({
+    one:async()=>({id:"demo",title:"Oficina",seats:3,manager:"jefe"}),
+    all:async()=>[
+      {name:"jefe",active:true,valid_until:null},
+      {name:"ana.prueba",active:true,valid_until:1700000000000},
+      {name:"luis",active:false,valid_until:1700000000000}
+    ]
+  }));
+  const html=teamPage({name:"jefe",leadsCompany:true},await team.team("jefe"));
+  assert.match(html,/ana\.<wbr>prueba<\/strong>[^]*?Vencida/);
+  assert.match(html,/luis<\/strong>[^]*?Inactiva/);
+  assert.doesNotMatch(html,/1700000000000/);
+});
