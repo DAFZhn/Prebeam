@@ -78,7 +78,8 @@ export async function handle(req,res){
     }
     if(url==="/api/bridge-deck") {
       if(!user?.tools.includes("bridge-deck")) return send(403,JSON.stringify({error:"Acceso restringido."}),"application/json");
-      if(cloud) return send(503,JSON.stringify({error:"El recálculo y la exportación de losa están disponibles en la edición Windows con Excel."}),"application/json");
+      if(req.method==="GET") return send(200,await readFile(new URL("../local/bridge-deck.xlsm",import.meta.url)),"application/vnd.ms-excel.sheet.macroEnabled.12");
+      if(cloud) return send(405,"");
       return await bridge(req,res);
     }
     if(req.method==="GET"){

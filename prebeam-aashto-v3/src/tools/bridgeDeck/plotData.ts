@@ -30,7 +30,7 @@ export const charts: Record<string, Chart[]> = {
       series: [["Demanda Mu", [4,"E220"]], ["Resistencia ajustada", [4,"E219"]]] },
   ],
   baranda: [
-    { title: "Carga transversal y resistencia nominal", unit: "kip", labels: ["Baranda"],
+    { title: "Referencia de muro continuo · no verifica postes", unit: "kip", labels: ["Baranda"],
       series: [["Carga Ft", [5,"E191"]], ["Resistencia Rw", [5,"E190"]]] },
     { title: "Cortante de la baranda", unit: "kip", labels: ["Viga", "Poste"],
       series: [["Demanda Vu", [5,"F85"], [5,"F195"]], ["Cortante nominal Vn", [5,"F139"], [5,"F249"]]] },

@@ -1,4 +1,8 @@
-# PreBeam 3.5.2
+# PreBeam 3.6.0
+
+[Losa y elementos de puente](specs/cambios/losa-de-puente.md) calcula en el navegador y exporta las diez hojas del XLSM sin Excel de escritorio. Se corrigieron franjas, peralte, materiales, cuantías y separaciones. Los controles son parciales. Las solicitaciones externas y los mecanismos de impacto en barandas y barreras requieren revisión independiente.
+
+## Cambios anteriores
 
 En [Apoyos elastoméricos](specs/cambios/apoyos-movil.md), la vista móvil muestra la barra D/C completa junto con la demanda, la capacidad y el estado de cada verificación. Las tres pestañas y los botones de acción se distribuyen en dos filas.
 
@@ -10,7 +14,7 @@ Abre **PreBeam.code-workspace** en VS Code. Consulta la [guía de desarrollo loc
 
 ## Producción
 
-[PreBeam en Vercel](https://prebeam.vercel.app/) usa Neon PostgreSQL para cuentas, permisos, sesiones y proyectos. El despliegue con la CLI de Vercel se ejecuta desde `prebeam-aashto-v3`. Configura DATABASE_URL, PREBEAM_ADMIN_HASH y CRON_SECRET en producción. La limpieza diaria de elementos vencidos está programada a las 08:00 UTC. El recálculo de losa y la exportación de su libro requieren la edición Windows con Excel.
+[PreBeam en Vercel](https://prebeam.vercel.app/) usa Neon PostgreSQL para cuentas, permisos, sesiones y proyectos. El despliegue con la CLI de Vercel se ejecuta desde `prebeam-aashto-v3`. Configura DATABASE_URL, PREBEAM_ADMIN_HASH y CRON_SECRET en producción. La limpieza diaria de elementos vencidos está programada a las 08:00 UTC. La [herramienta de losa](specs/cambios/losa-de-puente.md) calcula en TypeScript y genera el XLSM desde la plantilla autenticada. Excel de escritorio se utiliza para las pruebas de contraste.
 
 ## Portal local
 

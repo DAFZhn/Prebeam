@@ -4,6 +4,8 @@
 node_modules
 dist
 local/*.xlsm
+!local/bridge-deck.xlsm
 *.sqlite*
 primer-acceso.txt
 *.zip
+*.log

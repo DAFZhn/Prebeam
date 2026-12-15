@@ -4,7 +4,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/index.mjs": {
-      "includeFiles": "{dist/**,portal/**}"
+      "includeFiles": "{dist/**,portal/**,local/bridge-deck.xlsm}"
     }
   },
   "crons": [{"path":"/mantenimiento/papelera","schedule":"0 8 * * *"}],

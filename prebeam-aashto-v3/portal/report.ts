@@ -9,7 +9,7 @@ import { buildContinuousSheets } from "../src/tools/continuous/exportXlsx";
 import { buildAashtoSheets } from "../src/tools/aashto/exportXlsx";
 import { buildBearingSheets } from "../src/tools/bearing/exportXlsx";
 import { buildSheets } from "../src/tools/abutment/exportXlsx";
-import { sheets, keyOf, readCell } from "../src/tools/bridgeDeck/model";
+import { sheets, readCell } from "../src/tools/bridgeDeck/model";
 import { summary } from "../src/tools/bridgeDeck/summary";
 import type { Sheet } from "../src/lib/xlsx";
 
@@ -17,6 +17,7 @@ import { shearChart } from "../src/lib/shearChart";
 import { aashtoPlotData } from "../src/tools/aashto/plotData";
 import { chartData } from "../src/tools/abutment/chartData";
 import { plotCells } from "../src/tools/bridgeDeck/plotData";
+import { shearChecks, solveDeck } from "../src/tools/bridgeDeck/engine";
 
 // One worker per report. Only data required to draw the plots leaves the worker.
 let plots:unknown;
@@ -49,17 +50,16 @@ function report(tool:string,i:any):Sheet[]{
         return [sheets.find(s=>s.id===Number(id))?.name,address,String(v)];
       });
       const result:Sheet[]=[];
-      if(!rows.length || __summary){
-        const values=Object.fromEntries(plotCells.map(([id,address])=>{
-          const key=keyOf(id,address);
-          return [key,__summary?__summary[key]:readCell(id,address,{})];
-        }));
-        plots={values,partial:Object.values(values).some(v=>v===undefined)};
-        for(const [name,items] of Object.entries(summary)){
-          result.push({name,rows:items.map(([label,id,address,unit])=>
-            [label,__summary?__summary[keyOf(id,address)]:readCell(id,address,{}),unit])});
-        }
-      }else result.push({name:"Resultados pendientes",rows:[["Para mostrar resultados, calcula la losa en Excel desde PreBeam y guarda una nueva versión."]]});
+      const values=solveDeck(edits);
+      plots={values:Object.fromEntries(plotCells.map(([id,address])=>[id+":"+address,readCell(id,address,values)])),partial:false};
+      result.push({name:"Revisión parcial · cortante",rows:[
+        ["Sección","S (in)","S máx. (in)","Av (in²)","Resultado"],
+        ...shearChecks(values).map(c=>[c.name,c.spacing,c.limit,c.provided,[c.status,...c.issues].join(" · ")]),
+        ["Recalculado con el motor actual. Verifica las acciones externas y los materiales. El modelo de muro no acredita postes ni impacto."]
+      ]});
+      for(const [name,items] of Object.entries(summary)){
+        result.push({name,rows:items.map(([label,id,address,unit])=>[label,readCell(id,address,values),unit])});
+      }
       if(rows.length)result.push({name:"Entradas modificadas",rows});
       return result;
     }

@@ -1,0 +1,25 @@
+@media screen and (max-width: 959px) {
+  .deck-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 6px;
+    gap: 6px 2px;
+  }
+  .deck-nav > a {
+    text-align: center;
+    padding-inline: 0;
+  }
+  .deck-nav > div {
+    grid-column: 1 / -1;
+    margin: auto;
+    padding: 0 3px 4px 0;
+    gap: 5px;
+  }
+}
+@media screen and (max-width: 480px) {
+  .deck-nav button {
+    padding-inline: clamp(6px, 2.2vw, 10px);
+    min-height: 36px;
+  }
+  .deck-nav > a span { display: none; }
+}
