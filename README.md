@@ -1,4 +1,6 @@
-# PreBeam 3.5.1
+# PreBeam 3.5.2
+
+En [Apoyos elastoméricos](specs/cambios/apoyos-movil.md), la vista móvil muestra la barra D/C completa junto con la demanda, la capacidad y el estado de cada verificación. Las tres pestañas y los botones de acción se distribuyen en dos filas.
 
 La portada sin sesión muestra únicamente **Ingresar** en la barra de navegación. **Catálogo** sigue disponible en las demás páginas y al iniciar sesión.
 

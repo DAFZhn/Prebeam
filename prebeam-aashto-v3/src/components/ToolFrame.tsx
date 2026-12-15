@@ -5,10 +5,11 @@ import { cn } from "../utils/cn";
 export interface NavItem { id: string; label: string }
 interface Props {
   calculation: object;
+  navClassName?: string;
   selectedSection?: string; onSelectSection?: (id: string) => void; nav: NavItem[]; actions?: ReactNode; badges?: ReactNode; printHeader?: ReactNode; aside?: ReactNode; children: ReactNode;
 }
 
-export default function ToolFrame({ calculation, nav, selectedSection, onSelectSection, actions, badges, printHeader, aside, children }: Props) {
+export default function ToolFrame({ calculation, navClassName, nav, selectedSection, onSelectSection, actions, badges, printHeader, aside, children }: Props) {
   const [active, setActive] = useState(nav[0]?.id ?? "");
   useEffect(() => {
     if (onSelectSection) return;
@@ -23,7 +24,7 @@ export default function ToolFrame({ calculation, nav, selectedSection, onSelectS
   return <>
     <ProjectBar state={calculation}/>
     <nav className="no-print sticky top-0 z-40 border-b border-[#111310] bg-[#fffffc]/95 backdrop-blur-xl" aria-label="Secciones de la herramienta">
-      <div className="mx-auto flex max-w-[1800px] items-center gap-1 overflow-x-auto px-4 py-2.5 scroll-thin">
+      <div className={cn("mx-auto flex max-w-[1800px] items-center gap-1 overflow-x-auto px-4 py-2.5 scroll-thin", navClassName)}>
         <span className="mr-2 hidden font-mono text-[9px] font-semibold uppercase tracking-[.16em] text-slate-400 xl:block">En esta herramienta</span>
         {nav.map((n, i) => <a key={n.id} href={`#${n.id}`} aria-current={(selectedSection ?? active) === n.id ? "location" : undefined} onClick={() => onSelectSection ? onSelectSection(n.id) : setActive(n.id)}
           className={cn("whitespace-nowrap rounded-md px-3 py-2 text-[10px] font-bold uppercase tracking-[.04em] transition", (selectedSection ?? active) === n.id ? "bg-[#111310] text-[#c7f36b]" : "text-slate-500 hover:bg-[#eceee6] hover:text-[#111310]")}>

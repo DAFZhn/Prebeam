@@ -1,3 +1,4 @@
+import "./bearing.css";
 import ToolFrame, { Pill } from "../../components/ToolFrame";
 import ToolActions from "../../components/ToolActions";
 import { useHistory,reviveInto } from "../../lib/history";
@@ -76,7 +77,7 @@ export default function BearingTool() {
   };
 
   return (
-    <ToolFrame calculation={history.state} nav={sections} selectedSection={tab} onSelectSection={setTab}
+    <ToolFrame navClassName="bearing-nav" calculation={history.state} nav={sections} selectedSection={tab} onSelectSection={setTab}
       actions={<><ActionButton onClick={loadFromBeam} title="Importar de viga AASHTO guardada" aria-label="Importar de viga AASHTO guardada"><Import className="h-4 w-4"/> <span className="hidden xl:inline">Importar viga</span></ActionButton><ToolActions history={history} onExample={()=>replace(DEFAULT_BEARING)}
         onReset={()=>replace(blankBearing(inp.author))} onExcel={exportExcel}
         onCsv={()=>res && download("apoyo-elastomerico.csv",bearingCsv(res),"text/csv")} exportDisabled={!res} /></>}
@@ -207,8 +208,8 @@ export default function BearingTool() {
               </div>
             )}
 
-            <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
-              <div className="overflow-hidden rounded-lg border border-neutral-300 bg-white">
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+              <div className="bearing-checks overflow-hidden rounded-lg border border-neutral-300 bg-white">
                 <table className="w-full text-left text-[12.5px]">
                   <thead className="bg-ink text-[10px] uppercase tracking-wider text-bone">
                     <tr><th className="px-3 py-2">Verificación</th><th className="px-2 py-2">Demanda</th><th className="px-2 py-2">Capacidad</th><th className="w-24 px-2 py-2">D/C</th><th className="px-2 py-2">Estado</th></tr>
@@ -325,16 +326,16 @@ function GroupRows({ group, list }: { group: string; list: import("./engine").Ch
     <>
       <tr className="bg-bone-2"><td colSpan={5} className="px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-neutral-600">{group}</td></tr>
       {list.map((c) => (
-        <tr key={c.id} className="border-t border-neutral-200 align-top">
+        <tr key={c.id} className="check-row border-t border-neutral-200 align-top">
           <td className="px-3 py-2">
             <div className="font-medium leading-tight">{c.label} {c.estimated && <span className="ml-1 rounded bg-amber-100 px-1 font-mono text-[9px] text-amber-800">estimado</span>} {c.advisory && <span className="ml-1 rounded bg-neutral-200 px-1 font-mono text-[9px] text-neutral-700">informativo</span>}</div>
             <div className="font-mono text-[10.5px] text-neutral-500">§{c.clause} · {c.expr}</div>
             {c.note && <div className="text-[10.5px] text-neutral-500">{c.note}</div>}
           </td>
-          <td className="px-2 py-2 font-mono">{f(c.demand, 3)} <span className="text-neutral-400">{c.unit}</span></td>
-          <td className="px-2 py-2 font-mono">{f(c.capacity, 3)} <span className="text-neutral-400">{c.unit}</span></td>
-          <td className="px-2 py-2"><div className="font-mono text-[11px]">{f(c.dc, 2)}</div><DcBar dc={c.dc} /></td>
-          <td className="px-2 py-2"><Badge ok={c.ok} /></td>
+          <td data-label="Demanda" className="px-2 py-2 font-mono">{f(c.demand, 3)} <span className="text-neutral-400">{c.unit}</span></td>
+          <td data-label="Capacidad" className="px-2 py-2 font-mono">{f(c.capacity, 3)} <span className="text-neutral-400">{c.unit}</span></td>
+          <td data-label="D/C" className="check-ratio px-2 py-2"><div className="font-mono text-[11px]">{f(c.dc, 2)}</div><DcBar dc={c.dc} /></td>
+          <td data-label="Estado" className="px-2 py-2"><Badge ok={c.ok} /></td>
         </tr>
       ))}
     </>
