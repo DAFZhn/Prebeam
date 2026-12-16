@@ -23,3 +23,14 @@
   }
   .deck-nav > a span { display: none; }
 }
+
+.deck-kpis .truncate {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media screen and (max-width: 639px) {
+  .deck-kpis .card { padding: 12px; }
+  .deck-kpis .card:first-child:nth-last-child(3) { grid-column: 1 / -1; }
+  .deck-kpis .card > div:first-child > div:has(svg) { display: none; }
+  .deck-kpis .card .font-mono { overflow-wrap: anywhere; }
+}

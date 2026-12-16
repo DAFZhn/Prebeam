@@ -72,6 +72,34 @@ export default function BridgeDeckTool() {
   const isExample = Object.keys(edits).length === 0;
   const canSee = !!current || isExample;
   const values: Values = current ?? {};
+  const priority:Record<number,string[]> = {
+    4:["E105","E114"], 5:["E165","E28","E291","E292"], 6:["C41","C45","E146"]
+  };
+  const first = priority[sheetId] ?? [];
+  const fields = sheet.cells.filter(c=>c.edit && !(sheetId===7 && c.a==="F117"));
+  const range=(start:number,end:number)=>Array.from({length:end-start+1},(_,n)=>"E"+(n+start));
+  const panels:{title:string;hint:string;addresses:string[]}[]=[];
+  const wall=sheetId===4;
+  if(first.length)panels.push({
+    title:sheetId===6?"Luz de distribución":"Impacto transversal",addresses:first,
+    hint:sheetId===6?"Con 0 se usa provisionalmente la luz libre.":wall?"Usa Mb = 0 si no hay viga superior. Verifica las fuerzas del nivel seleccionado.":"Usa Mp conjunto y Pp de un poste a la altura de carga. Con 0 quedan pendientes."
+  });
+  if(wall || sheetId===5){
+    const offset=wall?0:70;
+    panels.push({
+      title:wall?"Dovelas y transferencia":"Base y anclajes del poste",
+      addresses:wall?["E288","E291","E90","E91","E264","E265","E270","E271"]:range(334,341),
+      hint:wall?"Ingresa la proyección medida y la cola recta por separado. Los anchos reparten la fuerza longitudinal FL. Con 0 se espera el detalle.":"Reacciones por poste sin factorar según el reparto de FL y Fv. Usa resistencias de diseño en la dirección resultante. El cero deja la comprobación pendiente."
+    },{
+      title:"Acciones del voladizo",addresses:range(245+offset,251+offset),
+      hint:"Magnitudes desfavorables por pie, sin factorar. DC y LL en cero dejan casos pendientes. DW y el acero inferior pueden ser cero. Verifica el armado en Losa M(−) Voladizo."
+    },{
+      title:"Factores de cálculo",addresses:[...range(235+offset,243+offset),...(wall?["E137","E138","E158","E161","E162","E266","E267","E268","E269"]:[])],
+      hint:"Valores de referencia de esta hoja. Confirma cada factor antes de usar los resultados."
+    });
+  }
+  const other=fields.filter(c=>!panels.some(p=>p.addresses.includes(c.a)));
+  panels.push({title:"Entradas editables",addresses:other.map(c=>c.a),hint:"Las celdas indican la ubicación en Excel. Actualiza las acciones externas si cambia el modelo."});
   const spacing = Number(edits["7:F117"] ?? 0);
   const spacingValue = (address: string) => Number(edits[keyOf(7,address)] ?? readCell(7,address,values));
   const providedArea = spacing > 0 ? spacingValue("C118") * spacingValue("F118") : null;
@@ -125,9 +153,11 @@ export default function BridgeDeckTool() {
               <dd>{spacing <= 0 ? "Pendiente" : canSee ? display(readCell(7,address,values)) : "Pulsa Calcular"}</dd></div>)}
         </dl>
       </PanelGroup>}
-      <PanelGroup title="Entradas editables" icon={<Layers size={14} />}>
-      <p className="text-xs text-slate-600">Las celdas identifican la ubicación en el Excel. Los momentos y cortantes ingresados como valores de origen deben actualizarse si cambia su hipótesis.</p>
-      {sheet.cells.filter((cell) => cell.edit && !(sheetId === 7 && cell.a === "F117")).map((cell) => {
+      {panels.map(({title,addresses,hint})=>{
+        const inputs=addresses.flatMap(a=>fields.filter(c=>c.a===a));
+        return <PanelGroup key={title} title={title} icon={<Layers size={14} />}>
+      <p className="text-xs leading-relaxed text-slate-600">{hint}</p>
+      {inputs.map((cell) => {
         const key = keyOf(sheet.id, cell.a);
         const value = edits[key] ?? cell.v;
         if (typeof cell.v === "string") return <label key={key} className="block text-xs">
@@ -136,18 +166,22 @@ export default function BridgeDeckTool() {
             {[1,2,3,4,5,6].map((n) => <option key={n}>TL-{n}</option>)}
           </select>
         </label>;
-        return <NumField key={key} label={cell.label || cell.a} hint={cell.a} unit={cell.unit}
+        return <NumField key={key} label={cell.label || cell.a} hint={" · "+cell.a} unit={cell.unit}
           value={Number(value)} onChange={(v) => { if (Number.isFinite(v)) history.set({ [key]: v }); }} />;
       })}
       {!sheet.cells.some((cell) => cell.edit) && <p className="text-xs text-slate-600">Hoja de consulta.</p>}
-      </PanelGroup>
+      </PanelGroup>;
+      })}
     </div>}>
     <section id="deck-summary" className="section-block scroll-mt-36">
       <SectionTitle eyebrow="01 · Resumen" title="Resultados generales" />
-      {canSee && <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-3">
-        {summary[group.id].map(([label, id, address, unit]) =>
-          <Kpi key={label} icon={<Activity size={16} />} label={label} value={display(readCell(id, address, values))}
-            unit={unit} sub={sheets[id - 1].name + " · " + address} />)}
+      {canSee && <div className="deck-kpis mb-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {summary[group.id].map(([label, id, address, unit]) => {
+          const value=readCell(id,address,values);
+          return <Kpi key={label} icon={<Activity size={16} />} label={label}
+            value={typeof value==="number"?String(Number(value.toFixed(3))):display(value)}
+            unit={typeof value==="number" ? unit : ""} sub={sheets[id - 1].name + " · " + address} />;
+        })}
       </div>}
       {canSee && <DeckReview group={group.id} values={values} />}
       <div className="card p-4 text-xs leading-relaxed text-slate-600" aria-live="polite">

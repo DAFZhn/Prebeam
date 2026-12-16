@@ -16,6 +16,7 @@ import type { Sheet } from "../src/lib/xlsx";
 import { shearChart } from "../src/lib/shearChart";
 import { aashtoPlotData } from "../src/tools/aashto/plotData";
 import { chartData } from "../src/tools/abutment/chartData";
+import { external, impactReview, scope } from "../src/tools/bridgeDeck/impact";
 import { plotCells } from "../src/tools/bridgeDeck/plotData";
 import { shearChecks, solveDeck } from "../src/tools/bridgeDeck/engine";
 
@@ -57,8 +58,21 @@ function report(tool:string,i:any):Sheet[]{
         ...shearChecks(values).map(c=>[c.name,c.spacing,c.limit,c.provided,[c.status,...c.issues].join(" · ")]),
         ["Recalculado con el motor actual. Verifica las acciones externas y los materiales. El modelo de muro no acredita postes ni impacto."]
       ]});
+      for(const id of [4,5] as const){
+        const review=impactReview(id,values);
+        result.push({name:(id===4?"Barrera":"Baranda")+" · "+review.level,rows:[
+          ["Impacto transversal",review.status], ...review.checks,
+          ["Transferencia y anclaje","Resultado"], ...review.connection,
+          ["Caso del voladizo","Mu (kip·ft/ft)","Resistencia (kip·ft/ft)","Estado"], ...review.cases,
+          ["Acciones y factores","Valor"], ...review.detail, [review.note], [external], [scope]
+        ]});
+      }
+      result.push({name:"Luz de distribución",rows:[
+        [String(readCell(6,"E148",values)),readCell(6,"E147",values),"ft"],
+        [String(readCell(6,"E149",values)),external]
+      ]});
       for(const [name,items] of Object.entries(summary)){
-        result.push({name,rows:items.map(([label,id,address,unit])=>[label,readCell(id,address,values),unit])});
+        result.push({name,rows:items.map(([label,id,address,unit])=>[label,readCell(id,address,values),typeof readCell(id,address,values)==="number"?unit:""])});
       }
       if(rows.length)result.push({name:"Entradas modificadas",rows});
       return result;

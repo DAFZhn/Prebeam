@@ -157,6 +157,37 @@ export function solveDeck(raw:Edits) {
     if(num(get(k))<=0) throw Error(k+" debe ser mayor que cero.");
   }
   if(num(get("6:C41"))*12<=num(get("6:C45"))) throw Error("La separación entre vigas debe superar el ancho del ala.");
+  for(const k of ["4:E114","5:E291","5:E292","6:E146"]){
+    if(num(get(k))<0)throw Error(k+" no admite valores negativos.");
+  }
+  for(const k of ["4:E26","4:E102","4:E106","4:E107","4:E108","4:E109","4:E110","4:E112",
+    "4:E163","4:E165","4:E179","5:E166","5:E167","5:E168","5:E169","5:E170"]){
+    if(num(get(k))<=0)throw Error(k+" debe ser mayor que cero. Revisa la sección y la tabla de impacto.");
+  }
+  // Los ceros de las acciones externas y de los detalles desconocidos dan estados pendientes.
+  for(const [id,offset] of [[4,0],[5,70]]){
+    const input=(r:number)=>num(get(keyOf(id,"E"+(r+offset))));
+    for(let r=235;r<=243;r++){
+      if(input(r)<=0 || (r>=241 && input(r)>1))
+        throw Error(sheets[id-1].name+" · E"+(r+offset)+" requiere γ positivo o φ entre 0 (excluido) y 1.");
+    }
+    for(let r=245;r<=251;r++)if(input(r)<0)
+      throw Error(sheets[id-1].name+" · E"+(r+offset)+" debe ser una magnitud no negativa.");
+  }
+  for(const k of ["4:E90","4:E91","4:E161","4:E162","4:E266","4:E267","4:E268","4:E269","4:E291","7:C13"]){
+    if(num(get(k))<=0)throw Error(k+" debe ser mayor que cero.");
+  }
+  for(const k of ["4:E137","4:E138","4:E158","4:E264","4:E265","4:E270","4:E271","4:E288",
+    "5:E334","5:E335","5:E336","5:E337","5:E338","5:E339","5:E340","5:E341"]){
+    if(num(get(k))<0)throw Error(k+" no puede ser negativo.");
+  }
+  if(num(get("4:E266"))>1 || num(get("4:E269"))>1)throw Error("λ y φ de interfaz no pueden superar 1.");
+  if(num(get("4:E264"))>=num(get("4:E31")))throw Error("La proyección del gancho debe caber en el espesor local.");
+  if(num(get("4:E201"))<=num(get("4:E254")) || num(get("7:C18"))<=num(get("4:E254")))
+    throw Error("Revisa el espesor, el recubrimiento y el acero propuesto del voladizo.");
+  const effective=num(get("6:E146")), spacing=num(get("6:C41"));
+  if(effective>0 && (effective<spacing-num(get("6:C45"))/12-1e-9 || effective>spacing))
+    throw Error("Se debe estar entre la luz libre y la separación de vigas, en pies. Usa 0 para la referencia provisional.");
   for(const {id,row,theta,beta,name,vu} of sections){
     const n=(a:string)=>num(get(keyOf(id,a)));
     const legs=n("F"+(row+1)), angle=n("F"+theta);

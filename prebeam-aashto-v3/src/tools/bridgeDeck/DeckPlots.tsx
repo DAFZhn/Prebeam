@@ -37,11 +37,15 @@ export function DeckPlots({group,values,readCell}:{group:string;values:Values;re
   </div>;
 
   return <div className="space-y-4">
-    {charts[group]?.filter(c=>c.series.some(([, ...cells])=>cells.some(([id,a])=>typeof readCell(id,a,values)==="number"))).map((chart) => {
+    {charts[group]?.filter(c=>c.series.every(([, ...cells])=>cells.some(([id,a])=>typeof readCell(id,a,values)==="number"))).map((chart) => {
       const data = chart.labels.map((label, index) => ({
         label,
         ...Object.fromEntries(chart.series.map(([name, ...addresses]) => [name, number(readCell(...addresses[index], values))])),
+      })).filter(row=>chart.series.every(([key])=>{
+        const value=(row as Record<string,unknown>)[key];
+        return typeof value==="number" && (key!=="φVr" || value>0);
       }));
+      if(!data.length)return null;
       return <ChartFrame key={chart.title} title={chart.title} desc={"Unidad de la ordenada · " + chart.unit}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>

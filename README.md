@@ -1,6 +1,8 @@
-# PreBeam 3.6.0
+# PreBeam 3.7.0
 
-[Losa y elementos de puente](specs/cambios/losa-de-puente.md) calcula en el navegador y exporta las diez hojas del XLSM sin Excel de escritorio. Se corrigieron franjas, peralte, materiales, cuantías y separaciones. Los controles son parciales. Las solicitaciones externas y los mecanismos de impacto en barandas y barreras requieren revisión independiente.
+[Losa y elementos de puente](specs/cambios/losa-de-puente.md) distingue impactos interiores y extremos en barreras, analiza seis modos de barandas con postes y permite configurar los factores de carga y resistencia. Incluye comprobaciones de transferencia, anclajes y flexión del voladizo para Evento extremo II y Resistencia I. El informe compartido y el XLSM de diez hojas reflejan los nuevos cálculos.
+
+Los resultados son parciales. Cuando faltan datos del detalle o acciones de proyecto, la comprobación correspondiente queda pendiente. Se requiere revisión del ingeniero responsable con la edición contractual y los planos aprobados. Los cálculos estáticos no acreditan MASH.
 
 ## Cambios anteriores
 
@@ -30,7 +32,7 @@ La aplicación de esta versión está en [prebeam-aashto-v3](prebeam-aashto-v3/R
 4. Implementa y verifica cada criterio. Registra el caso utilizado, el resultado observado y cualquier diferencia. Actualiza la especificación vigente cuando el cambio quede integrado.
 ## Probar la herramienta de losa localmente
 
-Requiere Windows, Excel de escritorio instalado y Node.js 22.12+ en la rama 22 o Node.js 24. Desde una terminal en la carpeta extraída:
+Requiere Node.js 22.12+ en la rama 22 o Node.js 24. Desde una terminal en la carpeta extraída:
 
 ```powershell
 cd prebeam-aashto-v3
@@ -40,6 +42,6 @@ npm run dev
 
 Abre la dirección localhost que imprime Vite. En Puentes, selecciona **Losa, barreras, diafragmas y barandas**. Selecciona el elemento y la hoja, ajusta las entradas, pulsa **Calcular** y después **Excel** para descargar el caso como .xlsm.
 
-La pestaña de memoria indica la celda de origen. Los momentos y cortantes que en el libro son valores fijos se editan como entradas. En Losa M(-) Voladizo, ingresa la separación S provista en pulgadas. Con cero, Av y sus verificaciones quedan pendientes. Con S positiva, pulsa Calcular para actualizar las verificaciones y exportar el caso. El libro conserva VBA y los vínculos externos. Durante el cálculo, PreBeam desactiva las macros y usa los valores guardados de los vínculos externos.
+La pestaña de memoria indica la celda de origen. Los momentos y cortantes que en el libro son valores fijos se editan como entradas. En Losa M(-) Voladizo, ingresa la separación S provista en pulgadas. Con cero, Av y sus verificaciones quedan pendientes. Con S positiva, pulsa Calcular para actualizar las verificaciones y exportar el caso. El navegador rellena la plantilla conservando sus fórmulas, gráficos y VBA sin ejecutar macros. Excel de escritorio solo se necesita para contrastar el recálculo del libro.
 
 [Especificación de la herramienta](specs/cambios/losa-de-puente.md)

@@ -1,28 +1,55 @@
+import {external, impactReview, scope} from "./impact";
 import { shearChecks } from "./engine";
 import { readCell, type Values } from "./model";
 
 const fmt=(v:number)=>v.toFixed(3);
 const warnings:Record<string,string>={
-  losa:"Las franjas usan la separación en pies. Los momentos y cortantes son entradas externas. Actualízalos al cambiar la geometría o las cargas. Para el acero de distribución se supone refuerzo principal perpendicular al tráfico y se usa la luz libre como referencia. Verifica la luz efectiva del proyecto.",
+  losa:external+" La distribución supone acero principal perpendicular al tránsito.",
   diafragma:"El cortante usa los materiales de Diseño Diafragma. Verifica las acciones externas, el ángulo θ y el factor β en cada sección.",
-  barrera:"La comparación de Rw con Ft es parcial. Revisa extremos, anclaje, transferencia a la losa y combinaciones de impacto. No acredita un nivel de contención ni ensayos MASH.",
-  baranda:"El modelo de muro continuo no verifica el sistema de postes y travesaños. El espaciamiento de postes solo afecta al peso propio. Revisa el mecanismo de impacto por separado. Para los estribos de viga y poste se conservan 40 ksi.",
   auxiliar:"Los valores de εx y v/f′c se ingresan aquí. Las tablas de consulta no sustituyen los valores de θ y β introducidos en cada sección."
 };
 
 export function DeckReview({group,values}:{group:string;values:Values}){
+  const impact=group==="barrera"||group==="baranda"?impactReview(group==="barrera"?4:5,values):null;
+  const alert=(v:string)=>/(No cumple|Altura insuficiente|Revisar|Ampliar)/.test(v);
   return <div className="mb-4 space-y-3">
+    {impact && <article className="card overflow-hidden">
+      <header className="flex flex-wrap items-center justify-between gap-2 bg-[#191c16] px-4 py-3 text-sm font-bold text-white">
+        <h3>Impacto transversal · {impact.level}</h3>
+        <span className={"rounded px-2 py-1 text-xs "+(impact.status==="No cumple"?"bg-red-100 text-red-900":"bg-amber-100 text-amber-900")}>{impact.status}</span>
+      </header>
+      <dl className="divide-y divide-[#dadfd2] px-4">
+        {[...impact.checks,...impact.connection].map(([label,v])=><div key={label} className="flex flex-wrap justify-between gap-2 py-3 text-xs">
+          <dt>{label}</dt><dd className={alert(v)?"font-bold text-red-800":"font-mono font-semibold"}>{v}</dd>
+        </div>)}
+      </dl>
+      <div className="border-t border-[#dadfd2] bg-[#f5f6ef] p-4 text-xs">
+        <h4 className="font-bold">Voladizo · combinaciones de carga</h4>
+        <p className="mt-1 text-slate-600">Casos 1 y 2 de Evento extremo II y caso 3 de Resistencia I. Momentos en kip·ft/ft.</p>
+        <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+          {impact.cases.map(([label,m,r,status])=><div key={label} className="rounded-lg border border-[#dadfd2] bg-white p-3">
+            <dt className="font-bold">{label}</dt>
+            <dd className="my-2 grid grid-cols-2 gap-2">
+              <span>Mu<strong className="block font-mono">{m}</strong></span>
+              <span>Resistencia<strong className="block font-mono">{r}</strong></span>
+            </dd>
+            <dd className={alert(status)?"font-bold text-red-800":"text-slate-700"}>{status}</dd>
+          </div>)}
+        </dl>
+        <details className="my-3">
+          <summary className="cursor-pointer font-bold">Fuerzas, factores e interacción</summary>
+          {impact.detail.map(([label,v])=><p key={label} className="mt-2">{label} · {v}</p>)}
+        </details>
+        <p>Si un caso está pendiente, completa la geometría, las reacciones y los momentos sin factorar en Modelo y datos.</p>
+        <p className="mt-2 text-slate-600">{external}</p>
+      </div>
+    </article>}
     <div className="rounded-lg border border-[#e0cc92] bg-[#fff8df] px-4 py-3 text-xs leading-relaxed text-[#644710]">
-      <strong>Requiere revisión · </strong>{warnings[group]}
+      <strong>Requiere revisión · </strong>{impact?impact.note+" "+scope:warnings[group]}
+      {group==="losa" && <p className="mt-2 font-semibold">
+        {readCell(6,"E149",values)} · {readCell(6,"E148",values)} · {fmt(Number(readCell(6,"E147",values)))} ft
+      </p>}
     </div>
-    {group==="barrera" && <dl className="card divide-y divide-[#dadfd2] px-4">
-      {[["Carga transversal · parcial","E122"],["Transferencia a la losa","E145"],["Desarrollo de barras · parcial","E185"],["Interacción axial y flexión","E221"]].map(([label,a])=>{
-        const value=String(readCell(4,a,values));
-        return <div key={a} className="flex flex-wrap justify-between gap-2 py-3 text-xs">
-          <dt>{label} · {a}</dt><dd className={value.startsWith("No")?"font-bold text-red-800":"font-semibold"}>{value}</dd>
-        </div>;
-      })}
-    </dl>}
     {group==="losa" && <div className="grid grid-cols-2 gap-3">
       {["C94","C95"].map((a,i)=><div className="card p-4" key={a}>
         <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">Franja {i?"negativa":"positiva"}</p>
