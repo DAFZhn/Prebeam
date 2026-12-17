@@ -1,10 +1,14 @@
-# PreBeam 3.7.0
+# PreBeam 3.8.0
+
+[Apoyos elastoméricos](specs/cambios/apoyos-elastomericos.md) incorpora comprobaciones de giro en ambos ejes, deformaciones, placas y levantamiento con y sin tránsito. Separa la fricción en servicio de las fuerzas horizontales de resistencia y evento extremo. La memoria, el informe compartido y las exportaciones muestran los resultados y las verificaciones pendientes.
+
+**Al abrir cálculos anteriores**, revisa que Hext represente la envolvente horizontal factorizada de resistencia por apoyo y completa las acciones de servicio y evento extremo por separado. El cálculo de anclajes cubre el corte del acero en los casos admitidos. La conexión completa requiere revisión del ingeniero responsable con los planos y la normativa del proyecto.
+
+## Cambios anteriores
 
 [Losa y elementos de puente](specs/cambios/losa-de-puente.md) distingue impactos interiores y extremos en barreras, analiza seis modos de barandas con postes y permite configurar los factores de carga y resistencia. Incluye comprobaciones de transferencia, anclajes y flexión del voladizo para Evento extremo II y Resistencia I. El informe compartido y el XLSM de diez hojas reflejan los nuevos cálculos.
 
 Los resultados son parciales. Cuando faltan datos del detalle o acciones de proyecto, la comprobación correspondiente queda pendiente. Se requiere revisión del ingeniero responsable con la edición contractual y los planos aprobados. Los cálculos estáticos no acreditan MASH.
-
-## Cambios anteriores
 
 En [Apoyos elastoméricos](specs/cambios/apoyos-movil.md), la vista móvil muestra la barra D/C completa junto con la demanda, la capacidad y el estado de cada verificación. Las tres pestañas y los botones de acción se distribuyen en dos filas.
 

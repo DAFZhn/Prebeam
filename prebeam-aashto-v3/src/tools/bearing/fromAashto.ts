@@ -2,13 +2,14 @@
  * Adaptador viga AASHTO → apoyo elastomérico.
  *
  * Usa tipado ESTRUCTURAL: `AashtoLike` es un subconjunto de `AashtoResult` (src/tools/aashto/engine.ts), de modo que
- * en PreBeam se llama directamente `bearingInputsFromAashto(result)` sin importar el motor de la viga.
+ * en PreBeam se llama directamente `bearingInputsFromAashto(result)` usando la misma envolvente liveAt que la viga.
  *
  * Reacciones por apoyo (kip, SIN factorizar), tomadas de la fila del apoyo (x = 0) de la viga gobernante:
  *   PDC = VDC (peso propio + losa + acartelamiento + barreras + diafragma)
  *   PDW = VDW (superficie de rodadura)
  *   PLL = VLL (HL-93 con IM y factor de distribución de cortante)
  */
+import { liveAt } from "../aashto/engine";
 import { DEFAULT_BEARING, type BearingInputs } from "./engine";
 import { liveEndRotationHL93, thetaMidPoint, thetaUniform } from "./rotation";
 
@@ -63,6 +64,10 @@ export function bearingInputsFromAashto(res: AashtoLike, base: Partial<BearingIn
   const r0 = rows.find((r) => r.isSupport) ?? rows.reduce((p, r) => (r.x < p.x ? r : p), rows[0]);
   const { L, IM } = res.inp;
   const E = res.mat.Eg;
+  // El factor de distribución se conserva. El carril no lleva incremento dinámico.
+  const {Vveh,Vlane}=liveAt(L,r0.x);
+  const amplified=Vveh*(1+IM/100)+Vlane;
+  const PLLnoIM=amplified>0 ? r0.VLL*((Vveh+Vlane)/amplified) : 0;
 
   /* rotación por carga viva (HL-93, inercia compuesta, factor de distribución de deflexión) */
   const ll = liveEndRotationHL93({ L, E, I: res.sec.Ic, IM, df: res.defl.df });
@@ -75,12 +80,12 @@ export function bearingInputsFromAashto(res: AashtoLike, base: Partial<BearingIn
     thetaUniform(wBarrier + wDW, L, E, res.sec.Ic);
   const thPS = prestressRotation(res);
   const thPermEst = thDL - thPS;
-  /* Criterio conservador (FHWA): no se aprovecha el camber neto favorable */
-  const thPerm = Math.max(0, thPermEst);
+  const thPerm = thPermEst;
 
   notes.push(`Reacciones tomadas en x = ${r0.x.toFixed(2)} ft de la viga ${res.kind === "ext" ? "exterior" : res.kind === "int" ? "interior" : "gobernante"}: PDC = ${r0.VDC.toFixed(2)}, PDW = ${r0.VDW.toFixed(2)}, PLL = ${r0.VLL.toFixed(2)} kip (PLL incluye IM y factor de distribución).`);
+  notes.push("PLL sin IM = "+PLLnoIM.toFixed(2)+" kip. Se retira el impacto únicamente del vehículo.");
   notes.push(`Rotación por carga viva θLL = ${ll.theta.toFixed(5)} rad (${ll.governs}, df = ${res.defl.df.toFixed(3)}).`);
-  notes.push(`Rotación permanente estimada = ${thDL.toFixed(5)} (cargas) − ${thPS.toFixed(5)} (camber) = ${thPermEst.toFixed(5)} rad; se usa ${thPerm.toFixed(5)} rad (no se aprovecha el camber neto).`);
+  notes.push(`Rotación permanente estimada = ${thDL.toFixed(5)} (cargas) − ${thPS.toFixed(5)} (camber) = ${thPermEst.toFixed(5)} rad; se usa ${thPerm.toFixed(5)} rad (se revisan ambos bordes).`);
   notes.push("Longitud de dilatación Lexp = L/2 (apoyos en ambos extremos que comparten el movimiento). Si un extremo es fijo, use Lexp = L.");
 
   const Wmax = Math.max(0, res.inp.bb - 4); // 1 in de chaflán + 1 in de holgura por lado
@@ -89,7 +94,7 @@ export function bearingInputsFromAashto(res: AashtoLike, base: Partial<BearingIn
     PDC: r0.VDC,
     PDW: r0.VDW,
     PLL: r0.VLL,
-    PLLnoIM: 0,
+    PLLnoIM,
     thPerm,
     thLL: ll.theta,
     Lexp: L / 2,

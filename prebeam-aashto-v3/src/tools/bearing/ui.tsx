@@ -85,8 +85,8 @@ export function Stat({ label, value, unit, sub, tone = "slate" }: { label: strin
     <div className="relative overflow-hidden rounded-lg border border-neutral-300 bg-white p-3.5">
       <span className={cn("absolute inset-y-0 left-0 w-1", bar)} />
       <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">{label}</div>
-      <div className="mt-1 flex items-baseline gap-1.5">
-        <span className="font-mono text-2xl font-semibold leading-none">{value}</span>
+      <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
+        <span className={cn("font-mono font-semibold leading-tight break-words min-w-0",String(value).length>=7?"text-base sm:text-lg":"text-xl sm:text-2xl")}>{value}</span>
         {unit && <span className="font-mono text-xs text-neutral-500">{unit}</span>}
       </div>
       {sub && <div className="mt-1.5 font-mono text-[11px] leading-snug text-neutral-500">{sub}</div>}
@@ -105,7 +105,7 @@ export function Badge({ ok, children }: { ok: boolean; children?: ReactNode }) {
 export function DcBar({ dc }: { dc: number }) {
   const v = isFinite(dc) ? dc : 2;
   const pct = Math.min(100, (v / 1.25) * 100);
-  const color = v > 1.0001 ? "bg-red-500" : v > 0.9 ? "bg-amber-500" : "bg-emerald-500";
+  const color = v > 1 ? "bg-red-500" : v > 0.9 ? "bg-amber-500" : "bg-emerald-500";
   return (
     <div className="relative h-2 w-full min-w-[70px] overflow-hidden rounded-full bg-neutral-200">
       <div className={cn("h-full rounded-full", color)} style={{ width: `${pct}%` }} />

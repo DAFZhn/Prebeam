@@ -1,7 +1,7 @@
 import type { BearingResult } from "./engine";
 import { fracIn } from "./engine";
 
-/** Esquema a escala: sección longitudinal con capas y placas, y planta con anclajes */
+/** Esquema a escala: sección longitudinal con capas y placas, y planta sin inferir la ubicación de anclajes */
 export default function BearingSchematic({ res }: { res: BearingResult }) {
   const { inp, geom } = res;
   const k = Math.min(210 / Math.max(inp.L, 1), 175 / Math.max(geom.H, 1), 26);
@@ -23,7 +23,7 @@ export default function BearingSchematic({ res }: { res: BearingResult }) {
   /* planta */
   const kp = Math.min(150 / Math.max(inp.W, 1), 120 / Math.max(inp.L, 1), 14);
   const px = 78, py = 32, pw = inp.L * kp, ph = inp.W * kp;
-  const bolts = res.anchor.required && inp.anchorQty > 0;
+  const bolts = res.anchor.required && inp.anchorQty > 0 && inp.anchorDia > 0;
   const nb = Math.max(1, Math.round(inp.anchorQty));
 
   return (
@@ -62,18 +62,16 @@ export default function BearingSchematic({ res }: { res: BearingResult }) {
     </svg>
       <p className="px-2 text-xs leading-relaxed">2 cubiertas de {fracIn(inp.hre)}″ · {inp.nInt} capas internas de {fracIn(inp.hri)}″ · {geom.nShims} placas de {inp.hs.toFixed(4)}″</p>
     </div>
-    <svg viewBox="0 0 230 225" className="w-full self-center" role="img" aria-label="Planta con cotas de ancho y longitud">
+    <svg viewBox="0 0 230 236" className="w-full self-center" role="img" aria-label="Planta con cotas de ancho y longitud">
       {/* planta */}
       <text x={px} y={py - 14} fontSize="9" fill="#555" fontFamily="IBM Plex Mono">PLANTA · eje de la viga →</text>
       <rect x={px} y={py} width={pw} height={ph} fill="#1d1f1d" stroke="#c8f03c" strokeWidth="1" />
-      {bolts && Array.from({ length: nb }).map((_, i) => (
-        <circle key={i} cx={px + pw / 2} cy={py + ph * ((i + 1) / (nb + 1))} r={Math.max(2.5, inp.anchorDia * kp * 0.5)} fill="#c8f03c" stroke="#121412" strokeWidth="0.8" />
-      ))}
       <line x1={px - 8} y1={py} x2={px - 8} y2={py + ph} stroke="#121412" strokeWidth="0.8" />
       <text x={px - 12} y={py + ph / 2} textAnchor="end" fontSize="10" fontFamily="IBM Plex Mono" fontWeight="600">W = {fracIn(inp.W)}</text>
       <line x1={px} y1={py + ph + 8} x2={px + pw} y2={py + ph + 8} stroke="#121412" strokeWidth="0.8" />
       <text x={px + pw / 2} y={py + ph + 21} textAnchor="middle" fontSize="10" fontFamily="IBM Plex Mono" fontWeight="600">L = {fracIn(inp.L)}</text>
-      {bolts && <text x={px + pw / 2} y={py + ph + 34} textAnchor="middle" fontSize="9" fontFamily="IBM Plex Mono" fill="#555">{nb} anclajes Ø{fracIn(inp.anchorDia)}</text>}
+      {bolts && <text x={px + pw / 2} y={py + ph + 34} textAnchor="middle" fontSize="9" fontFamily="IBM Plex Mono" fill="#555">{nb} pernos Ø{inp.anchorDia} in</text>}
+      {bolts && <text x={px + pw / 2} y={py + ph + 46} textAnchor="middle" fontSize="8" fill="#555">Ubicación según detalle</text>}
     </svg>
     </figure>
   );

@@ -69,7 +69,7 @@ const des = designBearing(imp.inputs);
 console.log(`candidatos: ${des.candidates.length} de ${des.evaluated} evaluados`);
 des.candidates.slice(0, 4).forEach((c) => console.log(`  Método ${c.method}: ${c.result.geom.label} · hri ${c.hri} × ${c.nInt} · hs ${c.hs} · D/C ${c.util.toFixed(2)}`));
 yes("el diseño automático encuentra al menos un apoyo", des.candidates.length > 0);
-yes("todos los candidatos cumplen", des.candidates.every((c) => c.result.bearingOk));
+yes("todos los candidatos incluyen el anclaje", des.candidates.every((c) => c.result.allOk && c.util <= 0.95));
 
 
 /* Caso 5 · movimiento térmico y anclaje calculados a mano */
@@ -78,8 +78,8 @@ const r5 = analyzeBearing({ ...DEFAULT_BEARING, ...zero, Lexp: 100, alpha: 6, Ts
 if (!r5.ok) throw new Error(r5.errors.join(";"));
 near("Δ contracción = 6e-6·1200·50 (in)", r5.movement.dS, 0.36, 1e-9);
 near("H = G·A·Δ/hrt (kip)", r5.movement.H, (0.15 * 200 * 0.36) / 2.5, 1e-9);
-near("φRn por anclaje Ø3/4 F1554-36 (kip)", r5.anchor.phiRn1, 0.65 * 0.38 * (Math.PI * 0.75 ** 2 / 4) * 58, 1e-9);
-yes("Hext = 30 kip > 0.2·Pmin exige anclaje", r5.anchor.required);
+near("φRn por anclaje Ø3/4 F1554-36 (kip)", r5.anchor.strength.perBolt!, 0.75 * 0.8 * 0.48 * (Math.PI * 0.75 ** 2 / 4) * 58, 1e-9);
+yes("Hext = 30 kip exige revisar el acero sin restar fricción", r5.anchor.required);
 yes("2 anclajes Ø3/4 no resisten 30 kip", r5.checks.some((c) => c.id === "anchor" && !c.ok));
 
 /* Caso 6 · hoja en blanco: errores controlados, sin NaN ni excepciones */
